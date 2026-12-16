@@ -20,11 +20,15 @@ import { Bounds2, Range, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Orientation } from "scenerystack/phet-core";
 import { HBox, Node, Rectangle, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { calculateTickSpacing } from "../../common/view/BambooChartUtils.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
-import { NUTATION_GRAPH_HEIGHT, NUTATION_GRAPH_WINDOW_S } from "../../PrecessionConstants.js";
+import {
+  NUTATION_GRAPH_HEIGHT,
+  NUTATION_GRAPH_WINDOW_S,
+  PRECESSION_FONTS,
+  VIEW_SPACING,
+} from "../../PrecessionConstants.js";
 import type { NutationModel } from "../model/NutationModel.js";
 
 const CHART_HEIGHT = NUTATION_GRAPH_HEIGHT;
@@ -32,9 +36,6 @@ const Y_AXIS_GUTTER = 56;
 /** Room below the plot for the tick labels, the axis title, and the legend row. */
 const X_AXIS_GUTTER = 54;
 
-const AXIS_FONT = new PhetFont({ size: 11 });
-const LEGEND_FONT = new PhetFont({ size: 10 });
-const TICK_LABEL_FONT = new PhetFont({ size: 10 });
 const TICK_EXTENT = 6;
 
 const RADIANS_TO_DEGREES = 180 / Math.PI;
@@ -141,7 +142,7 @@ export class NutationAngleGraphNode extends Node {
       extent: TICK_EXTENT,
       createLabel: (value: number) =>
         new Text(toFixed(value, 1), {
-          font: TICK_LABEL_FONT,
+          font: PRECESSION_FONTS.CAPTION,
           fill: PrecessionColors.textColorProperty,
           maxWidth: 36,
         }),
@@ -151,7 +152,7 @@ export class NutationAngleGraphNode extends Node {
       extent: TICK_EXTENT,
       createLabel: (value: number) =>
         new Text(toFixed(value, 0), {
-          font: TICK_LABEL_FONT,
+          font: PRECESSION_FONTS.CAPTION,
           fill: PrecessionColors.textColorProperty,
           maxWidth: 36,
         }),
@@ -165,7 +166,7 @@ export class NutationAngleGraphNode extends Node {
 
     this.addChild(
       new Text(nutationStrings.thetaAxisLabelStringProperty, {
-        font: AXIS_FONT,
+        font: PRECESSION_FONTS.NOTE,
         fill: PrecessionColors.textColorProperty,
         rotation: -Math.PI / 2,
         centerY: CHART_HEIGHT / 2,
@@ -175,7 +176,7 @@ export class NutationAngleGraphNode extends Node {
     );
     this.addChild(
       new Text(nutationStrings.timeAxisLabelStringProperty, {
-        font: AXIS_FONT,
+        font: PRECESSION_FONTS.NOTE,
         fill: PrecessionColors.textColorProperty,
         centerX: Y_AXIS_GUTTER + width / 2,
         top: CHART_HEIGHT + 18,
@@ -184,27 +185,27 @@ export class NutationAngleGraphNode extends Node {
 
     this.addChild(
       new HBox({
-        spacing: 12,
+        spacing: VIEW_SPACING.LEGEND_GROUP_SPACING,
         align: "center",
         children: [
           new HBox({
-            spacing: 4,
+            spacing: VIEW_SPACING.LEGEND_ITEM_SPACING,
             align: "center",
             children: [
               legendSwatch(PrecessionColors.tipTraceColorProperty),
               new Text(nutationStrings.thetaLegendStringProperty, {
-                font: LEGEND_FONT,
+                font: PRECESSION_FONTS.CAPTION,
                 fill: PrecessionColors.textColorProperty,
               }),
             ],
           }),
           new HBox({
-            spacing: 4,
+            spacing: VIEW_SPACING.LEGEND_ITEM_SPACING,
             align: "center",
             children: [
               legendSwatch(PrecessionColors.nutationBandColorProperty, true),
               new Text(nutationStrings.turningPointsStringProperty, {
-                font: LEGEND_FONT,
+                font: PRECESSION_FONTS.CAPTION,
                 fill: PrecessionColors.textColorProperty,
               }),
             ],

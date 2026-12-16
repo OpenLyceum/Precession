@@ -5,11 +5,15 @@
 import {
   BasicActionsKeyboardHelpSection,
   SliderControlsKeyboardHelpSection,
+  TimeControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
 } from "scenerystack/scenery-phet";
 
 export class SteadyPrecessionKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
-    super([new BasicActionsKeyboardHelpSection(), new SliderControlsKeyboardHelpSection()], []);
+    super(
+      [new SliderControlsKeyboardHelpSection(), new TimeControlsKeyboardHelpSection()],
+      [new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })],
+    );
   }
 }

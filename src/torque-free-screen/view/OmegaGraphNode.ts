@@ -17,29 +17,31 @@ import { Bounds2, Range, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Orientation } from "scenerystack/phet-core";
 import { HBox, Line, Node, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { calculateTickSpacing } from "../../common/view/BambooChartUtils.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
-import { TUMBLE_GRAPH_HEIGHT, TUMBLE_GRAPH_WINDOW_S, TUMBLE_SPIN_RANGE } from "../../PrecessionConstants.js";
+import {
+  PRECESSION_FONTS,
+  TUMBLE_GRAPH_HEIGHT,
+  TUMBLE_GRAPH_WINDOW_S,
+  TUMBLE_SPIN_RANGE,
+  VIEW_SPACING,
+} from "../../PrecessionConstants.js";
 import type { TorqueFreeModel } from "../model/TorqueFreeModel.js";
 
 const Y_AXIS_GUTTER = 50;
 /** Room below the plot for the tick labels, the axis title, and the legend row. */
 const X_AXIS_GUTTER = 54;
 
-const AXIS_FONT = new PhetFont({ size: 11 });
-const LEGEND_FONT = new PhetFont({ size: 10 });
-const TICK_LABEL_FONT = new PhetFont({ size: 10 });
 const TICK_EXTENT = 6;
 
 function legendEntry(color: typeof PrecessionColors.textColorProperty, label: TReadOnlyProperty<string>): Node {
   return new HBox({
-    spacing: 4,
+    spacing: VIEW_SPACING.LEGEND_ITEM_SPACING,
     align: "center",
     children: [
       new Line(0, 0, 16, 0, { stroke: color, lineWidth: 3 }),
-      new Text(label, { font: LEGEND_FONT, fill: PrecessionColors.textColorProperty }),
+      new Text(label, { font: PRECESSION_FONTS.CAPTION, fill: PrecessionColors.textColorProperty }),
     ],
   });
 }
@@ -117,7 +119,7 @@ export class OmegaGraphNode extends Node {
       extent: TICK_EXTENT,
       createLabel: (value: number) =>
         new Text(toFixed(value, 0), {
-          font: TICK_LABEL_FONT,
+          font: PRECESSION_FONTS.CAPTION,
           fill: PrecessionColors.textColorProperty,
           maxWidth: 36,
         }),
@@ -127,7 +129,7 @@ export class OmegaGraphNode extends Node {
       extent: TICK_EXTENT,
       createLabel: (value: number) =>
         new Text(toFixed(value, 0), {
-          font: TICK_LABEL_FONT,
+          font: PRECESSION_FONTS.CAPTION,
           fill: PrecessionColors.textColorProperty,
           maxWidth: 36,
         }),
@@ -142,7 +144,7 @@ export class OmegaGraphNode extends Node {
 
     this.addChild(
       new Text(torqueFreeStrings.omegaAxisLabelStringProperty, {
-        font: AXIS_FONT,
+        font: PRECESSION_FONTS.NOTE,
         fill: PrecessionColors.textColorProperty,
         rotation: -Math.PI / 2,
         centerY: TUMBLE_GRAPH_HEIGHT / 2,
@@ -151,7 +153,7 @@ export class OmegaGraphNode extends Node {
     );
     this.addChild(
       new Text(torqueFreeStrings.timeAxisLabelStringProperty, {
-        font: AXIS_FONT,
+        font: PRECESSION_FONTS.NOTE,
         fill: PrecessionColors.textColorProperty,
         centerX: Y_AXIS_GUTTER + width / 2,
         top: TUMBLE_GRAPH_HEIGHT + 18,
@@ -160,7 +162,7 @@ export class OmegaGraphNode extends Node {
 
     this.addChild(
       new HBox({
-        spacing: 12,
+        spacing: VIEW_SPACING.LEGEND_GROUP_SPACING,
         align: "center",
         children: [
           legendEntry(PrecessionColors.wheelBodyColorProperty, torqueFreeStrings.omega1LegendStringProperty),

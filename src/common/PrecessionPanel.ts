@@ -29,7 +29,7 @@ import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import type { Node } from "scenerystack/scenery";
 import { Panel, type PanelOptions } from "scenerystack/sun";
 import PrecessionColors from "../PrecessionColors.js";
-import { PANEL_CORNER_RADIUS } from "../PrecessionConstants.js";
+import { PANEL_CORNER_RADIUS, VIEW_SPACING } from "../PrecessionConstants.js";
 
 export type PrecessionPanelOptions = PanelOptions;
 
@@ -40,8 +40,8 @@ export class PrecessionPanel extends Panel {
         fill: PrecessionColors.panelBackgroundColorProperty,
         stroke: PrecessionColors.panelBorderColorProperty,
         cornerRadius: PANEL_CORNER_RADIUS,
-        xMargin: 12,
-        yMargin: 10,
+        xMargin: VIEW_SPACING.PANEL_X_MARGIN,
+        yMargin: VIEW_SPACING.PANEL_Y_MARGIN,
       },
       providedOptions,
     );

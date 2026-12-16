@@ -9,7 +9,7 @@
 import { DerivedProperty, type NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, Range, roundSymmetric, toFixed } from "scenerystack/dot";
 import { type Color, HBox, Line, type Node, RichText, Text, VBox } from "scenerystack/scenery";
-import { NumberControl, PhetFont } from "scenerystack/scenery-phet";
+import { NumberControl } from "scenerystack/scenery-phet";
 import { Checkbox, ComboBox, RectangularPushButton } from "scenerystack/sun";
 import {
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -21,14 +21,17 @@ import type { ReleaseMode } from "../../common/rigid-body/HeavySymmetricTopPhysi
 import { createUnitProxy } from "../../common/view/UnitProxyProperty.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
-import { NUTATION_PANEL_WIDTH, NUTATION_SPIN_RANGE, NUTATION_TILT_RANGE } from "../../PrecessionConstants.js";
+import {
+  CONTROL_DIMENSIONS,
+  NUTATION_PANEL_WIDTH,
+  NUTATION_SPIN_RANGE,
+  NUTATION_TILT_RANGE,
+  PRECESSION_FONTS,
+  VIEW_SPACING,
+} from "../../PrecessionConstants.js";
 import type { NutationModel } from "../model/NutationModel.js";
 
-const TITLE_FONT = new PhetFont({ size: 13, weight: "bold" });
-const SECTION_FONT = new PhetFont({ size: 12, weight: "bold" });
-const READOUT_FONT = new PhetFont({ size: 13 });
-const READOUT_LABEL_FONT = new PhetFont({ size: 12 });
-const SLIDER_WIDTH = NUTATION_PANEL_WIDTH - 56;
+const SLIDER_WIDTH = NUTATION_PANEL_WIDTH - CONTROL_DIMENSIONS.SLIDER_WIDTH_OFFSET;
 
 const HZ_PER_RAD_S = 1 / (2 * Math.PI);
 const DEGREES_PER_RADIAN = 180 / Math.PI;
@@ -41,17 +44,20 @@ function createNumberControl(
   decimalPlaces: number,
   accessibleName: TReadOnlyProperty<string>,
 ): NumberControl {
-  const titleNode = new Text(title, { font: TITLE_FONT, fill: PrecessionColors.textColorProperty });
+  const titleNode = new Text(title, { font: PRECESSION_FONTS.TITLE, fill: PrecessionColors.textColorProperty });
   return new NumberControl(titleNode, property, range, {
     delta,
-    layoutFunction: NumberControl.createLayoutFunction1({ align: "center", ySpacing: 2 }),
+    layoutFunction: NumberControl.createLayoutFunction1({
+      align: "center",
+      ySpacing: CONTROL_DIMENSIONS.NUMBER_CONTROL_Y_SPACING,
+    }),
     numberDisplayOptions: {
       decimalPlaces,
-      textOptions: { font: READOUT_FONT },
+      textOptions: { font: PRECESSION_FONTS.READOUT },
     },
     sliderOptions: {
-      trackSize: new Dimension2(SLIDER_WIDTH, 4),
-      thumbSize: new Dimension2(14, 22),
+      trackSize: new Dimension2(SLIDER_WIDTH, CONTROL_DIMENSIONS.SLIDER_TRACK_HEIGHT),
+      thumbSize: new Dimension2(CONTROL_DIMENSIONS.SLIDER_THUMB_WIDTH, CONTROL_DIMENSIONS.SLIDER_THUMB_HEIGHT),
     },
     arrowButtonOptions: FLAT_RECTANGULAR_BUTTON_OPTIONS,
     accessibleName,
@@ -64,10 +70,10 @@ function readoutRow(
   colorProperty: TReadOnlyProperty<Color>,
 ): Node {
   return new HBox({
-    spacing: 8,
+    spacing: VIEW_SPACING.READOUT_ROW_SPACING,
     children: [
-      new Text(label, { font: READOUT_LABEL_FONT, fill: PrecessionColors.textColorProperty }),
-      new Text(valueProperty, { font: READOUT_FONT, fill: colorProperty }),
+      new Text(label, { font: PRECESSION_FONTS.READOUT_LABEL, fill: PrecessionColors.textColorProperty }),
+      new Text(valueProperty, { font: PRECESSION_FONTS.READOUT, fill: colorProperty }),
     ],
   });
 }
@@ -101,7 +107,7 @@ export class NutationControlPanel extends PrecessionPanel {
     );
 
     const releaseLabel = new Text(strings.releaseModeStringProperty, {
-      font: TITLE_FONT,
+      font: PRECESSION_FONTS.TITLE,
       fill: PrecessionColors.textColorProperty,
     });
 
@@ -113,25 +119,37 @@ export class NutationControlPanel extends PrecessionPanel {
       {
         value: "cusp",
         createNode: () =>
-          new Text(strings.releaseCuspStringProperty, { font: READOUT_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
+          new Text(strings.releaseCuspStringProperty, {
+            font: PRECESSION_FONTS.READOUT,
+            fill: LIGHT_SURFACE_TEXT_FILL,
+          }),
         accessibleName: strings.releaseCuspStringProperty,
       },
       {
         value: "loop",
         createNode: () =>
-          new Text(strings.releaseLoopStringProperty, { font: READOUT_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
+          new Text(strings.releaseLoopStringProperty, {
+            font: PRECESSION_FONTS.READOUT,
+            fill: LIGHT_SURFACE_TEXT_FILL,
+          }),
         accessibleName: strings.releaseLoopStringProperty,
       },
       {
         value: "smooth",
         createNode: () =>
-          new Text(strings.releaseSmoothStringProperty, { font: READOUT_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
+          new Text(strings.releaseSmoothStringProperty, {
+            font: PRECESSION_FONTS.READOUT,
+            fill: LIGHT_SURFACE_TEXT_FILL,
+          }),
         accessibleName: strings.releaseSmoothStringProperty,
       },
       {
         value: "steady",
         createNode: () =>
-          new Text(strings.releaseSteadyStringProperty, { font: READOUT_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
+          new Text(strings.releaseSteadyStringProperty, {
+            font: PRECESSION_FONTS.READOUT,
+            fill: LIGHT_SURFACE_TEXT_FILL,
+          }),
         accessibleName: strings.releaseSteadyStringProperty,
       },
     ];
@@ -145,21 +163,24 @@ export class NutationControlPanel extends PrecessionPanel {
     const frictionCheckbox = new Checkbox(
       model.frictionEnabledProperty,
       new Text(strings.frictionStringProperty, {
-        font: READOUT_FONT,
+        font: PRECESSION_FONTS.READOUT,
         fill: PrecessionColors.textColorProperty,
-        maxWidth: NUTATION_PANEL_WIDTH - 60,
+        maxWidth: NUTATION_PANEL_WIDTH - CONTROL_DIMENSIONS.CHECKBOX_LABEL_WIDTH_OFFSET,
       }),
       {
         checkboxColor: PrecessionColors.textColorProperty,
         checkboxColorBackground: PrecessionColors.panelBackgroundColorProperty,
         accessibleName: a11y.controls.frictionStringProperty,
-        boxWidth: 18,
+        boxWidth: CONTROL_DIMENSIONS.CHECKBOX_BOX_WIDTH,
       },
     );
 
     const releaseButton = new RectangularPushButton({
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
-      content: new Text(strings.releaseAgainStringProperty, { font: READOUT_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
+      content: new Text(strings.releaseAgainStringProperty, {
+        font: PRECESSION_FONTS.READOUT,
+        fill: LIGHT_SURFACE_TEXT_FILL,
+      }),
       baseColor: PrecessionColors.controlSurfaceColorProperty,
       accessibleName: a11y.controls.releaseAgainStringProperty,
       listener: () => model.release(),
@@ -207,53 +228,58 @@ export class NutationControlPanel extends PrecessionPanel {
       (momentum) => `${toFixed(momentum, 3)} kg·m²/s`,
     );
 
-    const separator = new Line(0, 0, NUTATION_PANEL_WIDTH - 40, 0, {
+    const contentWidth = NUTATION_PANEL_WIDTH - CONTROL_DIMENSIONS.PANEL_CONTENT_WIDTH_OFFSET;
+    const separator = new Line(0, 0, contentWidth, 0, {
       stroke: PrecessionColors.panelBorderColorProperty,
       lineWidth: 1,
     });
 
     const readoutHeader = new Text(strings.readoutsTitleStringProperty, {
-      font: SECTION_FONT,
+      font: PRECESSION_FONTS.SECTION,
       fill: PrecessionColors.accentColorProperty,
     });
 
     const criticalWarning = new RichText(strings.belowCriticalStringProperty, {
-      font: new PhetFont({ size: 11 }),
+      font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.warningColorProperty,
-      lineWrap: NUTATION_PANEL_WIDTH - 40,
+      lineWrap: contentWidth,
       visibleProperty: new DerivedProperty([model.aboveCriticalSpinProperty], (above) => !above),
     });
 
     const sleepNote = new RichText(strings.sleepNoteStringProperty, {
-      font: new PhetFont({ size: 10 }),
+      font: PRECESSION_FONTS.CAPTION,
       fill: PrecessionColors.textColorProperty,
-      lineWrap: NUTATION_PANEL_WIDTH - 40,
+      lineWrap: contentWidth,
       opacity: 0.7,
     });
 
     const conservedNote = new RichText(strings.conservedNoteStringProperty, {
-      font: new PhetFont({ size: 10 }),
+      font: PRECESSION_FONTS.CAPTION,
       fill: PrecessionColors.textColorProperty,
-      lineWrap: NUTATION_PANEL_WIDTH - 40,
+      lineWrap: contentWidth,
       opacity: 0.7,
     });
 
     // RichText, not Text: a long sentence given only a maxWidth is scaled down to fit
     // on one line, which at this size is unreadable. lineWrap wraps it instead.
     const insight = new RichText(strings.insightStringProperty, {
-      font: new PhetFont({ size: 11 }),
+      font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.textColorProperty,
-      lineWrap: NUTATION_PANEL_WIDTH - 40,
+      lineWrap: contentWidth,
       opacity: 0.85,
     });
 
     const content = new VBox({
-      spacing: 10,
+      spacing: VIEW_SPACING.CONTROL_PANEL_SPACING,
       align: "left",
       children: [
         spinControl,
         tiltControl,
-        new VBox({ spacing: 4, align: "left", children: [releaseLabel, releaseComboBox] }),
+        new VBox({
+          spacing: VIEW_SPACING.CONTROL_GROUP_SPACING,
+          align: "left",
+          children: [releaseLabel, releaseComboBox],
+        }),
         frictionCheckbox,
         releaseButton,
         separator,

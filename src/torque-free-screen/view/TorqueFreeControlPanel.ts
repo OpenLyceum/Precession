@@ -9,21 +9,22 @@
 import { DerivedProperty, type NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, Range, toFixed } from "scenerystack/dot";
 import { HBox, Line, type Node, RichText, Text, VBox } from "scenerystack/scenery";
-import { NumberControl, PhetFont } from "scenerystack/scenery-phet";
+import { NumberControl } from "scenerystack/scenery-phet";
 import { Checkbox, ComboBox, type ComboBoxItem } from "scenerystack/sun";
 import { LIGHT_SURFACE_TEXT_FILL, PRECESSION_COMBO_BOX_OPTIONS } from "../../common/PrecessionButtonOptions.js";
 import { PrecessionPanel } from "../../common/PrecessionPanel.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
-import { TORQUE_FREE_PANEL_WIDTH, TUMBLE_SPIN_RANGE } from "../../PrecessionConstants.js";
+import {
+  CONTROL_DIMENSIONS,
+  PRECESSION_FONTS,
+  TORQUE_FREE_PANEL_WIDTH,
+  TUMBLE_SPIN_RANGE,
+  VIEW_SPACING,
+} from "../../PrecessionConstants.js";
 import type { SpinAxis, TorqueFreeModel } from "../model/TorqueFreeModel.js";
 
-const TITLE_FONT = new PhetFont({ size: 13, weight: "bold" });
-const SECTION_FONT = new PhetFont({ size: 12, weight: "bold" });
-const READOUT_FONT = new PhetFont({ size: 13 });
-const READOUT_LABEL_FONT = new PhetFont({ size: 12 });
-const NOTE_FONT = new PhetFont({ size: 11 });
-const SLIDER_WIDTH = TORQUE_FREE_PANEL_WIDTH - 56;
+const SLIDER_WIDTH = TORQUE_FREE_PANEL_WIDTH - CONTROL_DIMENSIONS.SLIDER_WIDTH_OFFSET;
 
 function readoutRow(
   label: string | TReadOnlyProperty<string>,
@@ -31,10 +32,10 @@ function readoutRow(
   colorProperty: typeof PrecessionColors.textColorProperty | TReadOnlyProperty<string>,
 ): Node {
   return new HBox({
-    spacing: 8,
+    spacing: VIEW_SPACING.READOUT_ROW_SPACING,
     children: [
-      new Text(label, { font: READOUT_LABEL_FONT, fill: PrecessionColors.textColorProperty }),
-      new Text(valueProperty, { font: READOUT_FONT, fill: colorProperty }),
+      new Text(label, { font: PRECESSION_FONTS.READOUT_LABEL, fill: PrecessionColors.textColorProperty }),
+      new Text(valueProperty, { font: PRECESSION_FONTS.READOUT, fill: colorProperty }),
     ],
   });
 }
@@ -45,7 +46,7 @@ export class TorqueFreeControlPanel extends PrecessionPanel {
     const a11y = StringManager.getInstance().getTorqueFreeA11yStrings();
 
     const axisLabel = new Text(strings.spinAxisStringProperty, {
-      font: TITLE_FONT,
+      font: PRECESSION_FONTS.TITLE,
       fill: PrecessionColors.textColorProperty,
     });
 
@@ -53,19 +54,22 @@ export class TorqueFreeControlPanel extends PrecessionPanel {
       {
         value: "maxInertia",
         createNode: () =>
-          new Text(strings.axisMaxStringProperty, { font: READOUT_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
+          new Text(strings.axisMaxStringProperty, { font: PRECESSION_FONTS.READOUT, fill: LIGHT_SURFACE_TEXT_FILL }),
         accessibleName: strings.axisMaxStringProperty,
       },
       {
         value: "intermediate",
         createNode: () =>
-          new Text(strings.axisIntermediateStringProperty, { font: READOUT_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
+          new Text(strings.axisIntermediateStringProperty, {
+            font: PRECESSION_FONTS.READOUT,
+            fill: LIGHT_SURFACE_TEXT_FILL,
+          }),
         accessibleName: strings.axisIntermediateStringProperty,
       },
       {
         value: "minInertia",
         createNode: () =>
-          new Text(strings.axisMinStringProperty, { font: READOUT_FONT, fill: LIGHT_SURFACE_TEXT_FILL }),
+          new Text(strings.axisMinStringProperty, { font: PRECESSION_FONTS.READOUT, fill: LIGHT_SURFACE_TEXT_FILL }),
         accessibleName: strings.axisMinStringProperty,
       },
     ];
@@ -78,16 +82,22 @@ export class TorqueFreeControlPanel extends PrecessionPanel {
 
     const spinControl = new NumberControl(
       new Text(strings.spinRateStringProperty, {
-        font: TITLE_FONT,
+        font: PRECESSION_FONTS.TITLE,
         fill: PrecessionColors.textColorProperty,
       }),
       model.spinRateProperty as NumberProperty,
       new Range(TUMBLE_SPIN_RANGE.min, TUMBLE_SPIN_RANGE.max),
       {
         delta: 0.5,
-        layoutFunction: NumberControl.createLayoutFunction1({ align: "center", ySpacing: 2 }),
-        numberDisplayOptions: { decimalPlaces: 1, textOptions: { font: READOUT_FONT } },
-        sliderOptions: { trackSize: new Dimension2(SLIDER_WIDTH, 4), thumbSize: new Dimension2(14, 22) },
+        layoutFunction: NumberControl.createLayoutFunction1({
+          align: "center",
+          ySpacing: CONTROL_DIMENSIONS.NUMBER_CONTROL_Y_SPACING,
+        }),
+        numberDisplayOptions: { decimalPlaces: 1, textOptions: { font: PRECESSION_FONTS.READOUT } },
+        sliderOptions: {
+          trackSize: new Dimension2(SLIDER_WIDTH, CONTROL_DIMENSIONS.SLIDER_TRACK_HEIGHT),
+          thumbSize: new Dimension2(CONTROL_DIMENSIONS.SLIDER_THUMB_WIDTH, CONTROL_DIMENSIONS.SLIDER_THUMB_HEIGHT),
+        },
         accessibleName: a11y.controls.spinRateStringProperty,
       },
     );
@@ -95,25 +105,26 @@ export class TorqueFreeControlPanel extends PrecessionPanel {
     const nudgeCheckbox = new Checkbox(
       model.nudgeEnabledProperty,
       new Text(strings.nudgeStringProperty, {
-        font: READOUT_FONT,
+        font: PRECESSION_FONTS.READOUT,
         fill: PrecessionColors.textColorProperty,
-        maxWidth: TORQUE_FREE_PANEL_WIDTH - 60,
+        maxWidth: TORQUE_FREE_PANEL_WIDTH - CONTROL_DIMENSIONS.CHECKBOX_LABEL_WIDTH_OFFSET,
       }),
       {
         checkboxColor: PrecessionColors.textColorProperty,
         checkboxColorBackground: PrecessionColors.panelBackgroundColorProperty,
         accessibleName: a11y.controls.nudgeStringProperty,
-        boxWidth: 18,
+        boxWidth: CONTROL_DIMENSIONS.CHECKBOX_BOX_WIDTH,
       },
     );
 
-    const separator = new Line(0, 0, TORQUE_FREE_PANEL_WIDTH - 40, 0, {
+    const contentWidth = TORQUE_FREE_PANEL_WIDTH - CONTROL_DIMENSIONS.PANEL_CONTENT_WIDTH_OFFSET;
+    const separator = new Line(0, 0, contentWidth, 0, {
       stroke: PrecessionColors.panelBorderColorProperty,
       lineWidth: 1,
     });
 
     const readoutHeader = new Text(strings.readoutsTitleStringProperty, {
-      font: SECTION_FONT,
+      font: PRECESSION_FONTS.SECTION,
       fill: PrecessionColors.accentColorProperty,
     });
 
@@ -147,24 +158,28 @@ export class TorqueFreeControlPanel extends PrecessionPanel {
     // RichText, not Text: a long sentence given only a maxWidth is scaled down to fit
     // on one line, which at this size is unreadable. lineWrap wraps it instead.
     const explanation = new RichText(strings.stabilityRuleStringProperty, {
-      font: NOTE_FONT,
+      font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.textColorProperty,
-      lineWrap: TORQUE_FREE_PANEL_WIDTH - 40,
+      lineWrap: contentWidth,
       opacity: 0.85,
     });
 
     const conservedNote = new RichText(strings.conservedNoteStringProperty, {
-      font: new PhetFont({ size: 10 }),
+      font: PRECESSION_FONTS.CAPTION,
       fill: PrecessionColors.textColorProperty,
-      lineWrap: TORQUE_FREE_PANEL_WIDTH - 40,
+      lineWrap: contentWidth,
       opacity: 0.7,
     });
 
     const content = new VBox({
-      spacing: 10,
+      spacing: VIEW_SPACING.CONTROL_PANEL_SPACING,
       align: "left",
       children: [
-        new VBox({ spacing: 4, align: "left", children: [axisLabel, axisComboBox] }),
+        new VBox({
+          spacing: VIEW_SPACING.CONTROL_GROUP_SPACING,
+          align: "left",
+          children: [axisLabel, axisComboBox],
+        }),
         spinControl,
         nudgeCheckbox,
         separator,

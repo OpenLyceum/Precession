@@ -7,23 +7,24 @@
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import type { Node } from "scenerystack/scenery";
 import { Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import PrecessionColors from "../../PrecessionColors.js";
+import { PRECESSION_FONTS, VIEW_SPACING } from "../../PrecessionConstants.js";
 import { PrecessionPanel } from "../PrecessionPanel.js";
-
-const TITLE_FONT = new PhetFont({ size: 13, weight: "bold" });
 
 export class PlayAreaPanel extends PrecessionPanel {
   public constructor(title: TReadOnlyProperty<string> | string, content: Node) {
     const titleNode = new Text(title, {
-      font: TITLE_FONT,
+      font: PRECESSION_FONTS.TITLE,
       fill: PrecessionColors.accentColorProperty,
     });
     const inner = new VBox({
-      spacing: 6,
+      spacing: VIEW_SPACING.PLAY_AREA_PANEL_SPACING,
       align: "left",
       children: [titleNode, content],
     });
-    super(inner, { xMargin: 10, yMargin: 10 });
+    super(inner, {
+      xMargin: VIEW_SPACING.PLAY_AREA_PANEL_MARGIN,
+      yMargin: VIEW_SPACING.PLAY_AREA_PANEL_MARGIN,
+    });
   }
 }

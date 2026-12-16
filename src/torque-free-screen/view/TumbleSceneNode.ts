@@ -20,12 +20,12 @@ import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, toFixed, Vector2, Vector3 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { HBox, Node, Path, Rectangle, Text, VBox } from "scenerystack/scenery";
-import { ArrowNode, PhetFont } from "scenerystack/scenery-phet";
+import { ArrowNode } from "scenerystack/scenery-phet";
 import { type Camera3D, createCamera, project } from "../../common/view/Camera3D.js";
 import { type BoxGeometry, TumblingBoxNode } from "../../common/view/TumblingBoxNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
-import { TUMBLE_BOX_SIZE_M, TUMBLE_SPIN_RANGE } from "../../PrecessionConstants.js";
+import { PRECESSION_FONTS, TUMBLE_BOX_SIZE_M, TUMBLE_SPIN_RANGE, VIEW_SPACING } from "../../PrecessionConstants.js";
 import type { TorqueFreeModel } from "../model/TorqueFreeModel.js";
 
 export const TUMBLE_SCENE_WIDTH = 600;
@@ -43,8 +43,6 @@ const OMEGA_SCALE_M = 0.42 / TUMBLE_SPIN_RANGE.max;
 /** Samples kept in the ω-tip trail (about 3 s at 60 Hz). */
 const TRAIL_SAMPLES = 190;
 
-const LABEL_FONT = new PhetFont({ size: 13, weight: "bold" });
-const CARD_FONT = new PhetFont({ size: 10 });
 const ARROW = { headHeight: 11, headWidth: 10, tailWidth: 3 } as const;
 
 /**
@@ -66,23 +64,27 @@ function createInertiaCard(model: TorqueFreeModel): Node {
   for (const [label, value, color] of entries) {
     rows.push(
       new HBox({
-        spacing: 5,
+        spacing: VIEW_SPACING.CARD_ROW_SPACING,
         align: "center",
         children: [
           new Rectangle(0, 0, 10, 10, { fill: color, cornerRadius: 2 }),
-          new Text(label, { font: CARD_FONT, fill: PrecessionColors.textColorProperty }),
-          new Text(toFixed(value, 4), { font: CARD_FONT, fill: PrecessionColors.textColorProperty }),
+          new Text(label, { font: PRECESSION_FONTS.CAPTION, fill: PrecessionColors.textColorProperty }),
+          new Text(toFixed(value, 4), { font: PRECESSION_FONTS.CAPTION, fill: PrecessionColors.textColorProperty }),
         ],
       }),
     );
   }
 
   const heading = new Text(torqueFree.inertiaHeadingStringProperty, {
-    font: CARD_FONT,
+    font: PRECESSION_FONTS.CAPTION,
     fill: PrecessionColors.accentColorProperty,
   });
 
-  const content = new VBox({ spacing: 3, align: "left", children: [heading, ...rows] });
+  const content = new VBox({
+    spacing: VIEW_SPACING.COMPACT_LEGEND_SPACING,
+    align: "left",
+    children: [heading, ...rows],
+  });
   const card = new Rectangle(0, 0, content.width + 16, content.height + 14, {
     fill: PrecessionColors.sceneInsetCardColorProperty,
     stroke: PrecessionColors.panelBorderColorProperty,
@@ -137,11 +139,11 @@ export class TumbleSceneNode extends Node {
     });
 
     const momentumLabel = new Text(torqueFree.angularMomentumStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.TITLE,
       fill: PrecessionColors.angularMomentumColorProperty,
     });
     const omegaLabel = new Text(torqueFree.angularVelocityStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.TITLE,
       fill: PrecessionColors.precessionColorProperty,
     });
 

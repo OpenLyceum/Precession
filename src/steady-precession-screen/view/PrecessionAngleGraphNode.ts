@@ -19,11 +19,10 @@ import { Bounds2, Range, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Orientation } from "scenerystack/phet-core";
 import { HBox, Node, Rectangle, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { calculateTickSpacing, tickDecimalsFor } from "../../common/view/BambooChartUtils.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
-import { PRECESSION_GRAPH_HEIGHT } from "../../PrecessionConstants.js";
+import { PRECESSION_FONTS, PRECESSION_GRAPH_HEIGHT, VIEW_SPACING } from "../../PrecessionConstants.js";
 import type { SteadyPrecessionModel } from "../model/SteadyPrecessionModel.js";
 
 const CHART_HEIGHT = PRECESSION_GRAPH_HEIGHT;
@@ -32,9 +31,6 @@ const Y_AXIS_GUTTER = 52;
 const X_AXIS_GUTTER = 34;
 const TIME_WINDOW_S = 10;
 
-const AXIS_FONT = new PhetFont({ size: 11 });
-const LEGEND_FONT = new PhetFont({ size: 10 });
-const TICK_LABEL_FONT = new PhetFont({ size: 10 });
 const TICK_EXTENT = 6;
 
 function legendSwatch(color: typeof PrecessionColors.graphTraceColorProperty, dashed = false): Node {
@@ -136,7 +132,7 @@ export class PrecessionAngleGraphNode extends Node {
       extent: TICK_EXTENT,
       createLabel: (value) =>
         new Text(toFixed(value, 1), {
-          font: TICK_LABEL_FONT,
+          font: PRECESSION_FONTS.CAPTION,
           fill: PrecessionColors.textColorProperty,
           maxWidth: 36,
         }),
@@ -148,7 +144,7 @@ export class PrecessionAngleGraphNode extends Node {
       // precision to the live spacing or the labels collide into an unreadable smear.
       createLabel: (value) =>
         new Text(toFixed(value, this.yDecimals), {
-          font: TICK_LABEL_FONT,
+          font: PRECESSION_FONTS.CAPTION,
           fill: PrecessionColors.textColorProperty,
           maxWidth: 36,
         }),
@@ -161,7 +157,7 @@ export class PrecessionAngleGraphNode extends Node {
     this.addChild(chartNode);
 
     const yTitle = new Text(strings.phiAxisLabelStringProperty, {
-      font: AXIS_FONT,
+      font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.textColorProperty,
       rotation: -Math.PI / 2,
       centerY: CHART_HEIGHT / 2,
@@ -169,7 +165,7 @@ export class PrecessionAngleGraphNode extends Node {
       right: Y_AXIS_GUTTER - 26,
     });
     const xTitle = new Text(strings.timeAxisLabelStringProperty, {
-      font: AXIS_FONT,
+      font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.textColorProperty,
       centerX: Y_AXIS_GUTTER + width / 2,
       top: CHART_HEIGHT + 16,
@@ -178,24 +174,27 @@ export class PrecessionAngleGraphNode extends Node {
     // Inside the plot's top-left corner: the trace climbs away from there, so the
     // legend never sits on the data, and it stays clear of the x tick labels.
     const legend = new HBox({
-      spacing: 10,
+      spacing: VIEW_SPACING.PRECESSION_LEGEND_GROUP_SPACING,
       align: "center",
       children: [
         new HBox({
-          spacing: 4,
+          spacing: VIEW_SPACING.LEGEND_ITEM_SPACING,
           align: "center",
           children: [
             legendSwatch(PrecessionColors.graphTraceColorProperty),
-            new Text(strings.phiLegendStringProperty, { font: LEGEND_FONT, fill: PrecessionColors.textColorProperty }),
+            new Text(strings.phiLegendStringProperty, {
+              font: PRECESSION_FONTS.CAPTION,
+              fill: PrecessionColors.textColorProperty,
+            }),
           ],
         }),
         new HBox({
-          spacing: 4,
+          spacing: VIEW_SPACING.LEGEND_ITEM_SPACING,
           align: "center",
           children: [
             legendSwatch(PrecessionColors.precessionColorProperty, true),
             new Text(strings.slopeLegendStringProperty, {
-              font: LEGEND_FONT,
+              font: PRECESSION_FONTS.CAPTION,
               fill: PrecessionColors.textColorProperty,
             }),
           ],

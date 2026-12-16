@@ -4,6 +4,7 @@
  * Central repository for every named numeric constant used across the simulation.
  */
 
+import { PhetFont } from "scenerystack/scenery-phet";
 import PrecessionNamespace from "./PrecessionNamespace.js";
 
 // ── Layout / chrome (screen pixels) ───────────────────────────────────────────
@@ -13,6 +14,51 @@ export const SCREEN_VIEW_MARGIN = 20;
 
 /** Corner radius shared by control panels and dialogs. */
 export const PANEL_CORNER_RADIUS = 6;
+
+/** Shared typography across screens, graphs, and control panels. */
+export const PRECESSION_FONTS = {
+  TITLE: new PhetFont({ size: 13, weight: "bold" }),
+  SECTION: new PhetFont({ size: 12, weight: "bold" }),
+  READOUT: new PhetFont({ size: 13 }),
+  READOUT_LABEL: new PhetFont({ size: 12 }),
+  NOTE: new PhetFont({ size: 11 }),
+  SMALL_LABEL: new PhetFont({ size: 11, weight: "bold" }),
+  CAPTION: new PhetFont({ size: 10 }),
+  PREFERENCES_HEADING: new PhetFont({ size: 18, weight: "bold" }),
+} as const;
+
+/** Shared panel margins, layout spacings, and bottom chrome clearance (px). */
+export const VIEW_SPACING = {
+  PANEL_X_MARGIN: 12,
+  PANEL_Y_MARGIN: 10,
+  PLAY_AREA_PANEL_MARGIN: 10,
+  PLAY_AREA_PANEL_SPACING: 6,
+  SCREEN_COLUMN_SPACING: 6,
+  SCREEN_ROW_SPACING: 8,
+  CONTROL_PANEL_SPACING: 10,
+  STEADY_CONTROL_PANEL_SPACING: 9,
+  CONTROL_GROUP_SPACING: 4,
+  READOUT_ROW_SPACING: 8,
+  LEGEND_GROUP_SPACING: 12,
+  PRECESSION_LEGEND_GROUP_SPACING: 10,
+  LEGEND_ITEM_SPACING: 4,
+  COMPACT_LEGEND_SPACING: 3,
+  CARD_ROW_SPACING: 5,
+  PREFERENCES_VBOX_SPACING: 12,
+  BOTTOM_CHROME_HEIGHT: 56,
+} as const;
+
+/** Shared control-panel widget dimensions and width offsets (px). */
+export const CONTROL_DIMENSIONS = {
+  SLIDER_WIDTH_OFFSET: 56,
+  SLIDER_TRACK_HEIGHT: 4,
+  SLIDER_THUMB_WIDTH: 14,
+  SLIDER_THUMB_HEIGHT: 22,
+  NUMBER_CONTROL_Y_SPACING: 2,
+  CHECKBOX_BOX_WIDTH: 18,
+  CHECKBOX_LABEL_WIDTH_OFFSET: 60,
+  PANEL_CONTENT_WIDTH_OFFSET: 40,
+} as const;
 
 /** Width of the control panel on the steady-precession screen. */
 export const STEADY_PRECESSION_PANEL_WIDTH = 300;

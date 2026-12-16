@@ -6,14 +6,15 @@ import {
   BasicActionsKeyboardHelpSection,
   ComboBoxKeyboardHelpSection,
   SliderControlsKeyboardHelpSection,
+  TimeControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
 } from "scenerystack/scenery-phet";
 
 export class NutationKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
     super(
-      [new SliderControlsKeyboardHelpSection()],
-      [new ComboBoxKeyboardHelpSection(), new BasicActionsKeyboardHelpSection()],
+      [new SliderControlsKeyboardHelpSection(), new TimeControlsKeyboardHelpSection()],
+      [new ComboBoxKeyboardHelpSection(), new BasicActionsKeyboardHelpSection({ withCheckboxContent: true })],
     );
   }
 }

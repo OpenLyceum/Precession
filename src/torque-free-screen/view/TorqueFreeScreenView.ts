@@ -16,14 +16,12 @@ import {
 import { PlayAreaPanel } from "../../common/view/PlayAreaPanel.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
-import { SCREEN_VIEW_MARGIN } from "../../PrecessionConstants.js";
+import { SCREEN_VIEW_MARGIN, VIEW_SPACING } from "../../PrecessionConstants.js";
 import type { TorqueFreeModel } from "../model/TorqueFreeModel.js";
 import { OmegaGraphNode } from "./OmegaGraphNode.js";
 import { TorqueFreeControlPanel } from "./TorqueFreeControlPanel.js";
 import { TorqueFreeScreenSummaryContent } from "./TorqueFreeScreenSummaryContent.js";
 import { TUMBLE_SCENE_WIDTH, TumbleSceneNode } from "./TumbleSceneNode.js";
-
-const BOTTOM_CHROME_HEIGHT = 56;
 
 export type TorqueFreeScreenViewOptions = ScreenViewOptions;
 
@@ -51,7 +49,7 @@ export class TorqueFreeScreenView extends ScreenView {
     controlPanel.top = SCREEN_VIEW_MARGIN;
 
     const playAreaWidth = controlPanel.left - 2 * SCREEN_VIEW_MARGIN;
-    const playAreaBottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN - BOTTOM_CHROME_HEIGHT;
+    const playAreaBottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN - VIEW_SPACING.BOTTOM_CHROME_HEIGHT;
 
     const scenePanel = new PlayAreaPanel(strings.sceneTitleStringProperty, new TumbleSceneNode(model));
     const graphPanel = new PlayAreaPanel(
@@ -59,7 +57,11 @@ export class TorqueFreeScreenView extends ScreenView {
       new OmegaGraphNode(model, Math.max(320, TUMBLE_SCENE_WIDTH - 50)),
     );
 
-    const playColumn = new VBox({ spacing: 6, align: "left", children: [scenePanel, graphPanel] });
+    const playColumn = new VBox({
+      spacing: VIEW_SPACING.SCREEN_COLUMN_SPACING,
+      align: "left",
+      children: [scenePanel, graphPanel],
+    });
 
     const availableHeight = playAreaBottom - SCREEN_VIEW_MARGIN;
     const scale = Math.min(

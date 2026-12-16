@@ -17,15 +17,13 @@ import {
 import { PlayAreaPanel } from "../../common/view/PlayAreaPanel.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
-import { SCREEN_VIEW_MARGIN } from "../../PrecessionConstants.js";
+import { SCREEN_VIEW_MARGIN, VIEW_SPACING } from "../../PrecessionConstants.js";
 import type { NutationModel } from "../model/NutationModel.js";
 import { NutationAngleGraphNode } from "./NutationAngleGraphNode.js";
 import { NutationControlPanel } from "./NutationControlPanel.js";
 import { NutationScreenSummaryContent } from "./NutationScreenSummaryContent.js";
 import { TipPathViewNode } from "./TipPathViewNode.js";
 import { TopSceneNode } from "./TopSceneNode.js";
-
-const BOTTOM_CHROME_HEIGHT = 56;
 
 export type NutationScreenViewOptions = ScreenViewOptions;
 
@@ -56,7 +54,7 @@ export class NutationScreenView extends ScreenView {
 
     const playAreaRight = controlPanel.left - SCREEN_VIEW_MARGIN;
     const playAreaWidth = playAreaRight - SCREEN_VIEW_MARGIN;
-    const playAreaBottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN - BOTTOM_CHROME_HEIGHT;
+    const playAreaBottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN - VIEW_SPACING.BOTTOM_CHROME_HEIGHT;
 
     const scenePanel = new PlayAreaPanel(strings.sceneTitleStringProperty, new TopSceneNode(model));
     const tipPathPanel = new PlayAreaPanel(strings.tipPathTitleStringProperty, new TipPathViewNode(model));
@@ -64,7 +62,7 @@ export class NutationScreenView extends ScreenView {
     // The sphere view and the flattened view of the same path, side by side: the
     // 3-D one shows where the top is, the flat one shows what the path is called.
     const topRow = new HBox({
-      spacing: 8,
+      spacing: VIEW_SPACING.SCREEN_ROW_SPACING,
       align: "top",
       children: [scenePanel, tipPathPanel],
     });
@@ -75,7 +73,7 @@ export class NutationScreenView extends ScreenView {
     );
 
     const playColumn = new VBox({
-      spacing: 6,
+      spacing: VIEW_SPACING.SCREEN_COLUMN_SPACING,
       align: "left",
       children: [topRow, graphPanel],
     });

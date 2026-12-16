@@ -16,7 +16,7 @@ import { Multilink } from "scenerystack/axon";
 import { Bounds2, Vector2, Vector3 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, Node, Path, Rectangle, Text } from "scenerystack/scenery";
-import { ArrowNode, PhetFont } from "scenerystack/scenery-phet";
+import { ArrowNode } from "scenerystack/scenery-phet";
 import {
   axisFrame,
   type Camera3D,
@@ -41,6 +41,7 @@ import {
   DISK_POSITION_FROM_PIVOT_M,
   DISK_RADIUS_M,
   PIVOT_DISTANCE_RANGE,
+  PRECESSION_FONTS,
   SPIN_RATE_RANGE,
 } from "../../PrecessionConstants.js";
 import type { SteadyPrecessionModel } from "../model/SteadyPrecessionModel.js";
@@ -75,8 +76,6 @@ const WHEEL_GEOMETRY: WheelGeometry = {
 const COLLAR_RADIUS_M = 0.055;
 const COLLAR_HALF_LENGTH_M = 0.045;
 
-const LABEL_FONT = new PhetFont({ size: 12, weight: "bold" });
-const SMALL_FONT = new PhetFont({ size: 10 });
 const ARROW = { headHeight: 10, headWidth: 9, tailWidth: 3 } as const;
 
 /** Screen-space length of a vector arrow, mapped from a value onto a legible band. */
@@ -138,7 +137,7 @@ export class GyroscopeSceneNode extends Node {
       opacity: 0.7,
     });
     const tiltLabel = new Text(strings.tiltSymbolStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.SECTION,
       fill: PrecessionColors.textColorProperty,
     });
 
@@ -188,19 +187,19 @@ export class GyroscopeSceneNode extends Node {
     });
 
     const momentumLabel = new Text(strings.angularMomentumSymbolStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.SECTION,
       fill: PrecessionColors.angularMomentumColorProperty,
     });
     const weightLabel = new Text(strings.weightSymbolStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.SECTION,
       fill: PrecessionColors.weightColorProperty,
     });
     const torqueLabel = new Text(strings.torqueSymbolStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.SECTION,
       fill: PrecessionColors.torqueColorProperty,
     });
     const precessionLabel = new Text(strings.precessionSymbolStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.SECTION,
       fill: PrecessionColors.precessionColorProperty,
     });
 
@@ -213,7 +212,7 @@ export class GyroscopeSceneNode extends Node {
     // The wheel's drawn spin is rate-capped so it does not strobe, which means the
     // animation understates ω. Say so rather than let the picture mislead.
     const slowedNote = new Text(StringManager.getInstance().getSteadyPrecessionStrings().spinSlowedStringProperty, {
-      font: SMALL_FONT,
+      font: PRECESSION_FONTS.CAPTION,
       fill: PrecessionColors.textColorProperty,
       opacity: 0.65,
       left: 4,
@@ -473,7 +472,7 @@ export class GyroscopeSceneNode extends Node {
     });
     const dot = new Circle(4, { fill: PrecessionColors.precessionColorProperty });
     const label = new Text(StringManager.getInstance().getSteadyPrecessionStrings().fromAboveStringProperty, {
-      font: SMALL_FONT,
+      font: PRECESSION_FONTS.CAPTION,
       fill: PrecessionColors.textColorProperty,
       centerX: center.x,
       top: y + 3,

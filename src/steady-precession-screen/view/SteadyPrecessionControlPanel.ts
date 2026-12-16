@@ -8,7 +8,7 @@
 import { DerivedProperty, type NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, Range, toFixed } from "scenerystack/dot";
 import { HBox, Line, type Node, RichText, Text, VBox } from "scenerystack/scenery";
-import { NumberControl, PhetFont } from "scenerystack/scenery-phet";
+import { NumberControl } from "scenerystack/scenery-phet";
 import { Checkbox } from "scenerystack/sun";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "../../common/PrecessionButtonOptions.js";
 import { PrecessionPanel } from "../../common/PrecessionPanel.js";
@@ -17,18 +17,17 @@ import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
 import {
   ARM_MASS_RANGE,
+  CONTROL_DIMENSIONS,
   PIVOT_DISTANCE_RANGE,
+  PRECESSION_FONTS,
   SPIN_RATE_RANGE,
   STEADY_PRECESSION_PANEL_WIDTH,
   TILT_ANGLE_RANGE,
+  VIEW_SPACING,
 } from "../../PrecessionConstants.js";
 import type { SteadyPrecessionModel } from "../model/SteadyPrecessionModel.js";
 
-const TITLE_FONT = new PhetFont({ size: 13, weight: "bold" });
-const SECTION_FONT = new PhetFont({ size: 12, weight: "bold" });
-const READOUT_FONT = new PhetFont({ size: 13 });
-const READOUT_LABEL_FONT = new PhetFont({ size: 12 });
-const SLIDER_WIDTH = STEADY_PRECESSION_PANEL_WIDTH - 56;
+const SLIDER_WIDTH = STEADY_PRECESSION_PANEL_WIDTH - CONTROL_DIMENSIONS.SLIDER_WIDTH_OFFSET;
 
 function createNumberControl(
   title: TReadOnlyProperty<string>,
@@ -38,17 +37,20 @@ function createNumberControl(
   decimalPlaces: number,
   accessibleName: TReadOnlyProperty<string>,
 ): NumberControl {
-  const titleNode = new Text(title, { font: TITLE_FONT, fill: PrecessionColors.textColorProperty });
+  const titleNode = new Text(title, { font: PRECESSION_FONTS.TITLE, fill: PrecessionColors.textColorProperty });
   return new NumberControl(titleNode, property, range, {
     delta,
-    layoutFunction: NumberControl.createLayoutFunction1({ align: "center", ySpacing: 2 }),
+    layoutFunction: NumberControl.createLayoutFunction1({
+      align: "center",
+      ySpacing: CONTROL_DIMENSIONS.NUMBER_CONTROL_Y_SPACING,
+    }),
     numberDisplayOptions: {
       decimalPlaces,
-      textOptions: { font: READOUT_FONT },
+      textOptions: { font: PRECESSION_FONTS.READOUT },
     },
     sliderOptions: {
-      trackSize: new Dimension2(SLIDER_WIDTH, 4),
-      thumbSize: new Dimension2(14, 22),
+      trackSize: new Dimension2(SLIDER_WIDTH, CONTROL_DIMENSIONS.SLIDER_TRACK_HEIGHT),
+      thumbSize: new Dimension2(CONTROL_DIMENSIONS.SLIDER_THUMB_WIDTH, CONTROL_DIMENSIONS.SLIDER_THUMB_HEIGHT),
     },
     arrowButtonOptions: FLAT_RECTANGULAR_BUTTON_OPTIONS,
     accessibleName,
@@ -61,10 +63,10 @@ function readoutRow(
   colorProperty: typeof PrecessionColors.textColorProperty,
 ): Node {
   return new HBox({
-    spacing: 8,
+    spacing: VIEW_SPACING.READOUT_ROW_SPACING,
     children: [
-      new Text(label, { font: READOUT_LABEL_FONT, fill: PrecessionColors.textColorProperty }),
-      new Text(valueProperty, { font: READOUT_FONT, fill: colorProperty }),
+      new Text(label, { font: PRECESSION_FONTS.READOUT_LABEL, fill: PrecessionColors.textColorProperty }),
+      new Text(valueProperty, { font: PRECESSION_FONTS.READOUT, fill: colorProperty }),
     ],
   });
 }
@@ -124,15 +126,15 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
     const pivotAtComCheckbox = new Checkbox(
       model.pivotAtCenterOfMassProperty,
       new Text(strings.pivotAtComStringProperty, {
-        font: READOUT_FONT,
+        font: PRECESSION_FONTS.READOUT,
         fill: PrecessionColors.textColorProperty,
-        maxWidth: STEADY_PRECESSION_PANEL_WIDTH - 60,
+        maxWidth: STEADY_PRECESSION_PANEL_WIDTH - CONTROL_DIMENSIONS.CHECKBOX_LABEL_WIDTH_OFFSET,
       }),
       {
         checkboxColor: PrecessionColors.textColorProperty,
         checkboxColorBackground: PrecessionColors.panelBackgroundColorProperty,
         accessibleName: a11y.controls.pivotAtComStringProperty,
-        boxWidth: 18,
+        boxWidth: CONTROL_DIMENSIONS.CHECKBOX_BOX_WIDTH,
       },
     );
 
@@ -152,22 +154,23 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
       return `${toFixed(omega / (2 * Math.PI), 3)} Hz`;
     });
 
-    const separator = new Line(0, 0, STEADY_PRECESSION_PANEL_WIDTH - 40, 0, {
+    const contentWidth = STEADY_PRECESSION_PANEL_WIDTH - CONTROL_DIMENSIONS.PANEL_CONTENT_WIDTH_OFFSET;
+    const separator = new Line(0, 0, contentWidth, 0, {
       stroke: PrecessionColors.panelBorderColorProperty,
       lineWidth: 1,
     });
 
     const readoutHeader = new Text(strings.readoutsTitleStringProperty, {
-      font: SECTION_FONT,
+      font: PRECESSION_FONTS.SECTION,
       fill: PrecessionColors.accentColorProperty,
     });
 
     // RichText, not Text: a long sentence given only a maxWidth is scaled down to
     // fit on one line, which at this size is unreadable. lineWrap wraps it instead.
     const formulaHint = new RichText(strings.formulaHintStringProperty, {
-      font: new PhetFont({ size: 11 }),
+      font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.textColorProperty,
-      lineWrap: STEADY_PRECESSION_PANEL_WIDTH - 40,
+      lineWrap: contentWidth,
       opacity: 0.85,
     });
 
@@ -179,16 +182,16 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
     );
 
     const validityWarning = new RichText(strings.validityWarningStringProperty, {
-      font: new PhetFont({ size: 11 }),
+      font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.warningColorProperty,
-      lineWrap: STEADY_PRECESSION_PANEL_WIDTH - 40,
+      lineWrap: contentWidth,
     });
     model.idealizationValidProperty.link((valid) => {
       validityWarning.visible = !valid;
     });
 
     const content = new VBox({
-      spacing: 9,
+      spacing: VIEW_SPACING.STEADY_CONTROL_PANEL_SPACING,
       align: "left",
       children: [
         spinControl,

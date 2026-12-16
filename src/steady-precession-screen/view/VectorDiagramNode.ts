@@ -18,7 +18,7 @@ import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Vector2, Vector3 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, Line, Node, Path, RichText, Text, VBox } from "scenerystack/scenery";
-import { ArrowNode, PhetFont } from "scenerystack/scenery-phet";
+import { ArrowNode } from "scenerystack/scenery-phet";
 import {
   type Camera3D,
   circleArcPoints,
@@ -29,6 +29,7 @@ import {
 } from "../../common/view/Camera3D.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
+import { PRECESSION_FONTS, VIEW_SPACING } from "../../PrecessionConstants.js";
 import type { SteadyPrecessionModel } from "../model/SteadyPrecessionModel.js";
 
 const VECTOR_DIAGRAM_WIDTH = 182;
@@ -46,17 +47,13 @@ const COM_FRACTION = 0.55;
  */
 const GHOST_ADVANCE_RAD = (26 * Math.PI) / 180;
 
-const LABEL_FONT = new PhetFont({ size: 13, weight: "bold" });
-const SMALL_LABEL_FONT = new PhetFont({ size: 11, weight: "bold" });
-const LEGEND_FONT = new PhetFont({ size: 10 });
-const INSIGHT_FONT = new PhetFont({ size: 11 });
 const ARROW = { headHeight: 9, headWidth: 9, tailWidth: 2.5 } as const;
 
 function legendRow(color: typeof PrecessionColors.weightColorProperty, label: TReadOnlyProperty<string>): Node {
   return new Node({
     children: [
       new Line(0, 0, 13, 0, { stroke: color, lineWidth: 3, centerY: 0 }),
-      new Text(label, { font: LEGEND_FONT, fill: color, left: 17, centerY: 0 }),
+      new Text(label, { font: PRECESSION_FONTS.CAPTION, fill: color, left: 17, centerY: 0 }),
     ],
   });
 }
@@ -77,7 +74,7 @@ export class VectorDiagramNode extends Node {
     const origin = project(CAMERA, Vector3.ZERO);
 
     const insight = new RichText(strings.vectorInsightStringProperty, {
-      font: INSIGHT_FONT,
+      font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.textColorProperty,
       left: 4,
       top: 2,
@@ -135,26 +132,26 @@ export class VectorDiagramNode extends Node {
     });
 
     const momentumLabel = new Text(strings.angularMomentumSymbolStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.TITLE,
       fill: PrecessionColors.angularMomentumColorProperty,
     });
     const deltaLabel = new Text(strings.torqueImpulseSymbolStringProperty, {
-      font: SMALL_LABEL_FONT,
+      font: PRECESSION_FONTS.SMALL_LABEL,
       fill: PrecessionColors.torqueColorProperty,
     });
     const weightLabel = new Text(strings.weightSymbolStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.TITLE,
       fill: PrecessionColors.weightColorProperty,
     });
     const precessionLabel = new Text(strings.precessionSymbolStringProperty, {
-      font: LABEL_FONT,
+      font: PRECESSION_FONTS.TITLE,
       fill: PrecessionColors.precessionColorProperty,
     });
 
     const pivotDot = new Circle(4, { fill: PrecessionColors.accentColorProperty, center: origin });
 
     const noTorqueMessage = new RichText(strings.noTorqueMessageStringProperty, {
-      font: INSIGHT_FONT,
+      font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.textColorProperty,
       centerX: VECTOR_DIAGRAM_WIDTH / 2,
       centerY: origin.y,
@@ -164,7 +161,7 @@ export class VectorDiagramNode extends Node {
     });
 
     const legend = new VBox({
-      spacing: 3,
+      spacing: VIEW_SPACING.COMPACT_LEGEND_SPACING,
       align: "left",
       children: [
         legendRow(PrecessionColors.angularMomentumColorProperty, strings.angularMomentumLegendStringProperty),

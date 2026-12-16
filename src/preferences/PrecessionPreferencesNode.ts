@@ -6,10 +6,10 @@
  */
 
 import { Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import type { Tandem } from "scenerystack/tandem";
 import { StringManager } from "../i18n/StringManager.js";
 import PrecessionColors from "../PrecessionColors.js";
+import { PRECESSION_FONTS, VIEW_SPACING } from "../PrecessionConstants.js";
 import PrecessionNamespace from "../PrecessionNamespace.js";
 import type { PrecessionPreferencesModel } from "./PrecessionPreferencesModel.js";
 
@@ -21,13 +21,13 @@ export class PrecessionPreferencesNode extends VBox {
     const prefStrings = StringManager.getInstance().getPreferences();
 
     const header = new Text(prefStrings.titleStringProperty, {
-      font: new PhetFont({ size: 18, weight: "bold" }),
+      font: PRECESSION_FONTS.PREFERENCES_HEADING,
       fill: PREFERENCES_TEXT_FILL,
     });
 
     super({
       align: "left",
-      spacing: 12,
+      spacing: VIEW_SPACING.PREFERENCES_VBOX_SPACING,
       children: [header],
     });
   }
