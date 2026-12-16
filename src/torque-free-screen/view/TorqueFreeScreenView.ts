@@ -5,9 +5,11 @@
  */
 
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node, Rectangle, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode, TimeSpeed } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
@@ -42,6 +44,30 @@ export class TorqueFreeScreenView extends ScreenView {
     );
 
     const strings = StringManager.getInstance().getTorqueFreeStrings();
+    const a11y = StringManager.getInstance().getTorqueFreeA11yStrings();
+
+    const axisUtterance = new Utterance();
+    const flipUtterance = new Utterance();
+    const axisListener = (): void => {
+      axisUtterance.alert = model.axisStableProperty.value
+        ? a11y.responses.axisStableStringProperty
+        : a11y.responses.axisUnstableStringProperty;
+      this.addAccessibleContextResponse(axisUtterance);
+    };
+    const flipListener = (flips: number): void => {
+      if (flips > 0) {
+        flipUtterance.alert = StringUtils.fillIn(a11y.responses.flipDetectedPatternStringProperty.value, {
+          flips,
+        });
+        this.addAccessibleContextResponse(flipUtterance);
+      }
+    };
+    model.spinAxisProperty.lazyLink(axisListener);
+    model.flipCountProperty.lazyLink(flipListener);
+    this.disposeEmitter.addListener(() => {
+      model.spinAxisProperty.unlink(axisListener);
+      model.flipCountProperty.unlink(flipListener);
+    });
     const comboBoxListParent = new Node();
 
     const controlPanel = new TorqueFreeControlPanel(model, comboBoxListParent);

@@ -43,6 +43,7 @@ function createNumberControl(
   delta: number,
   decimalPlaces: number,
   accessibleName: TReadOnlyProperty<string>,
+  accessibleHelpText: TReadOnlyProperty<string>,
 ): NumberControl {
   const titleNode = new Text(title, { font: PRECESSION_FONTS.TITLE, fill: PrecessionColors.textColorProperty });
   return new NumberControl(titleNode, property, range, {
@@ -61,6 +62,7 @@ function createNumberControl(
     },
     arrowButtonOptions: FLAT_RECTANGULAR_BUTTON_OPTIONS,
     accessibleName,
+    accessibleHelpText,
   });
 }
 
@@ -91,6 +93,7 @@ export class NutationControlPanel extends PrecessionPanel {
       0.05,
       2,
       a11y.controls.spinRateStringProperty,
+      a11y.controls.spinRateHelpTextStringProperty,
     );
 
     const tiltDegreeRange = new Range(
@@ -104,6 +107,7 @@ export class NutationControlPanel extends PrecessionPanel {
       1,
       0,
       a11y.controls.initialTiltStringProperty,
+      a11y.controls.initialTiltHelpTextStringProperty,
     );
 
     const releaseLabel = new Text(strings.releaseModeStringProperty, {
@@ -157,6 +161,7 @@ export class NutationControlPanel extends PrecessionPanel {
     const releaseComboBox = new ComboBox<ReleaseMode>(model.releaseModeProperty, releaseItems, listParent, {
       ...PRECESSION_COMBO_BOX_OPTIONS,
       accessibleName: a11y.controls.releaseModeStringProperty,
+      accessibleHelpText: a11y.controls.releaseModeHelpTextStringProperty,
       listPosition: "below",
     });
 
@@ -171,6 +176,9 @@ export class NutationControlPanel extends PrecessionPanel {
         checkboxColor: PrecessionColors.textColorProperty,
         checkboxColorBackground: PrecessionColors.panelBackgroundColorProperty,
         accessibleName: a11y.controls.frictionStringProperty,
+        accessibleHelpText: a11y.controls.frictionHelpTextStringProperty,
+        accessibleContextResponseChecked: a11y.responses.frictionEnabledStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.frictionDisabledStringProperty,
         boxWidth: CONTROL_DIMENSIONS.CHECKBOX_BOX_WIDTH,
       },
     );
@@ -183,6 +191,8 @@ export class NutationControlPanel extends PrecessionPanel {
       }),
       baseColor: PrecessionColors.controlSurfaceColorProperty,
       accessibleName: a11y.controls.releaseAgainStringProperty,
+      accessibleHelpText: a11y.controls.releaseAgainHelpTextStringProperty,
+      accessibleContextResponse: a11y.responses.releasedStringProperty,
       listener: () => model.release(),
     });
 

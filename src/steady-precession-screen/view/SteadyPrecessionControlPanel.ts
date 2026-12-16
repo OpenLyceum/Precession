@@ -36,6 +36,7 @@ function createNumberControl(
   delta: number,
   decimalPlaces: number,
   accessibleName: TReadOnlyProperty<string>,
+  accessibleHelpText: TReadOnlyProperty<string>,
 ): NumberControl {
   const titleNode = new Text(title, { font: PRECESSION_FONTS.TITLE, fill: PrecessionColors.textColorProperty });
   return new NumberControl(titleNode, property, range, {
@@ -54,6 +55,7 @@ function createNumberControl(
     },
     arrowButtonOptions: FLAT_RECTANGULAR_BUTTON_OPTIONS,
     accessibleName,
+    accessibleHelpText,
   });
 }
 
@@ -86,6 +88,7 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
       1,
       0,
       a11y.controls.spinRateStringProperty,
+      a11y.controls.spinRateHelpTextStringProperty,
     );
 
     const armMassControl = createNumberControl(
@@ -95,6 +98,7 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
       0.01,
       2,
       a11y.controls.armMassStringProperty,
+      a11y.controls.armMassHelpTextStringProperty,
     );
 
     const pivotDistanceControl = createNumberControl(
@@ -104,6 +108,7 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
       0.01,
       2,
       a11y.controls.pivotDistanceStringProperty,
+      a11y.controls.pivotDistanceHelpTextStringProperty,
     );
 
     // Tilt is in degrees on screen but radians in the model.
@@ -117,6 +122,7 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
       1,
       0,
       a11y.controls.tiltAngleStringProperty,
+      a11y.controls.tiltAngleHelpTextStringProperty,
     );
 
     model.pivotAtCenterOfMassProperty.link((atCom) => {
@@ -134,6 +140,9 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
         checkboxColor: PrecessionColors.textColorProperty,
         checkboxColorBackground: PrecessionColors.panelBackgroundColorProperty,
         accessibleName: a11y.controls.pivotAtComStringProperty,
+        accessibleHelpText: a11y.controls.pivotAtComHelpTextStringProperty,
+        accessibleContextResponseChecked: a11y.responses.pivotAtComEnabledStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.pivotAtComDisabledStringProperty,
         boxWidth: CONTROL_DIMENSIONS.CHECKBOX_BOX_WIDTH,
       },
     );

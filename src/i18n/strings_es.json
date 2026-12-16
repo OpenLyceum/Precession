@@ -101,10 +101,19 @@
       "currentDetailsPattern": "Precesión prevista {{predictedHz}} hertz. Medida {{measuredHz}} hertz.",
       "controls": {
         "spinRate": "Velocidad de giro",
+        "spinRateHelpText": "Ajuste qué tan rápido gira la rueda del giroscopio; un giro más rápido hace más lenta la precesión.",
         "armMass": "Masa del contrapeso",
+        "armMassHelpText": "Cambie la masa del contrapeso para modificar el par gravitacional sobre el eje.",
         "pivotDistance": "Distancia del pivote al contrapeso",
+        "pivotDistanceHelpText": "Aleje el contrapeso del pivote para aumentar el par.",
         "tiltAngle": "Inclinación del eje respecto a la vertical",
-        "pivotAtCom": "Pivote en el centro de masa"
+        "tiltAngleHelpText": "Incline el eje respecto a la vertical para comprobar si la inclinación afecta la tasa de precesión.",
+        "pivotAtCom": "Pivote en el centro de masa",
+        "pivotAtComHelpText": "Coloque el pivote en el centro de masa para eliminar el par y detener la precesión."
+      },
+      "responses": {
+        "pivotAtComEnabled": "Pivote en el centro de masa. El par es cero y la precesión se detuvo.",
+        "pivotAtComDisabled": "Pivote fuera del centro de masa. El par gravitacional reanudó la precesión."
       }
     },
     "nutation": {
@@ -116,10 +125,21 @@
       "currentDetailsPattern": "El eje está inclinado {{tilt}} grados, nutando entre {{thetaMin}} y {{thetaMax}} grados. La precesión media es {{precessionHz}} hertz y la nutación {{nutationHz}} hertz.",
       "controls": {
         "spinRate": "Velocidad de giro propio",
+        "spinRateHelpText": "Fije la velocidad de giro inicial del trompo en torno a su eje de simetría.",
         "initialTilt": "Inclinación de suelta",
+        "initialTiltHelpText": "Fije el ángulo inicial del eje respecto a la vertical antes de soltarlo.",
         "releaseMode": "Modo de suelta",
+        "releaseModeHelpText": "Elija el impulso lateral inicial que recibe el trompo al soltarlo.",
         "friction": "Fricción",
-        "releaseAgain": "Soltar el trompo de nuevo"
+        "frictionHelpText": "Active el arrastre viscoso para que el trompo pierda giro y energía gradualmente.",
+        "releaseAgain": "Soltar el trompo de nuevo",
+        "releaseAgainHelpText": "Reinicie el trompo con la velocidad de giro, la inclinación y el modo de suelta elegidos."
+      },
+      "responses": {
+        "frictionEnabled": "Fricción activada. El trompo pierde velocidad gradualmente.",
+        "frictionDisabled": "Fricción desactivada. Se conservan la energía y el momento angular vertical.",
+        "released": "Trompo soltado con las condiciones iniciales actuales.",
+        "releaseModeChangedPattern": "Modo de suelta cambiado a {{mode}}. Trompo soltado de nuevo."
       }
     },
     "torqueFree": {
@@ -131,8 +151,18 @@
       "currentDetailsPattern": "Las componentes de giro son {{omega1}}, {{omega2}} y {{omega3}} radianes por segundo en torno a los ejes de inercia máxima, intermedia y mínima. Volteos hasta ahora: {{flips}}.",
       "controls": {
         "spinAxis": "Eje de giro del bloque",
+        "spinAxisHelpText": "Elija en torno a qué eje principal de inercia lanzar el bloque girando.",
         "spinRate": "Velocidad de giro inicial",
-        "nudge": "Oscilación de lanzamiento"
+        "spinRateHelpText": "Fije la rapidez angular inicial del bloque en volteo.",
+        "nudge": "Oscilación de lanzamiento",
+        "nudgeHelpText": "Añada una pequeña perturbación transversal al lanzar para que crezca la inestabilidad del eje intermedio."
+      },
+      "responses": {
+        "nudgeEnabled": "Oscilación de lanzamiento activada.",
+        "nudgeDisabled": "Oscilación de lanzamiento desactivada.",
+        "axisStable": "Bloque lanzado en torno a un eje principal estable.",
+        "axisUnstable": "Bloque lanzado en torno al eje intermedio inestable; se esperan volteos periódicos.",
+        "flipDetectedPattern": "El bloque volteó; volteos totales: {{flips}}."
       }
     }
   },

@@ -6,9 +6,11 @@
  */
 
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, Rectangle, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode, TimeSpeed } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
@@ -44,6 +46,25 @@ export class NutationScreenView extends ScreenView {
     );
 
     const strings = StringManager.getInstance().getNutationStrings();
+    const a11y = StringManager.getInstance().getNutationA11yStrings();
+
+    const releaseModeUtterance = new Utterance();
+    const releaseModeLabels = {
+      cusp: strings.releaseCuspStringProperty,
+      loop: strings.releaseLoopStringProperty,
+      smooth: strings.releaseSmoothStringProperty,
+      steady: strings.releaseSteadyStringProperty,
+    };
+    const releaseModeListener = (mode: keyof typeof releaseModeLabels): void => {
+      releaseModeUtterance.alert = StringUtils.fillIn(a11y.responses.releaseModeChangedPatternStringProperty.value, {
+        mode: releaseModeLabels[mode].value,
+      });
+      this.addAccessibleContextResponse(releaseModeUtterance);
+    };
+    model.releaseModeProperty.lazyLink(releaseModeListener);
+    this.disposeEmitter.addListener(() => {
+      model.releaseModeProperty.unlink(releaseModeListener);
+    });
 
     // The combo-box list must sit above every other node in the view.
     const comboBoxListParent = new Node();

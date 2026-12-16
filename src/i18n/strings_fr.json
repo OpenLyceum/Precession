@@ -101,10 +101,19 @@
       "currentDetailsPattern": "Précession prédite {{predictedHz}} hertz. Mesurée {{measuredHz}} hertz.",
       "controls": {
         "spinRate": "Vitesse de rotation",
+        "spinRateHelpText": "Réglez la vitesse de rotation de la roue du gyroscope ; une rotation plus rapide ralentit la précession.",
         "armMass": "Masse du contrepoids",
+        "armMassHelpText": "Modifiez la masse du contrepoids pour changer le couple gravitationnel sur l'axe.",
         "pivotDistance": "Distance du pivot au contrepoids",
+        "pivotDistanceHelpText": "Éloignez le contrepoids du pivot pour augmenter le couple.",
         "tiltAngle": "Inclinaison de l'axe par rapport à la verticale",
-        "pivotAtCom": "Pivot au centre de masse"
+        "tiltAngleHelpText": "Inclinez l'axe par rapport à la verticale pour vérifier si l'inclinaison modifie la vitesse de précession.",
+        "pivotAtCom": "Pivot au centre de masse",
+        "pivotAtComHelpText": "Placez le pivot au centre de masse pour annuler le couple et arrêter la précession."
+      },
+      "responses": {
+        "pivotAtComEnabled": "Pivot au centre de masse. Le couple est nul et la précession s'est arrêtée.",
+        "pivotAtComDisabled": "Pivot hors du centre de masse. Le couple gravitationnel a relancé la précession."
       }
     },
     "nutation": {
@@ -116,10 +125,21 @@
       "currentDetailsPattern": "L'axe est incliné de {{tilt}} degrés, nutant entre {{thetaMin}} et {{thetaMax}} degrés. Précession moyenne {{precessionHz}} hertz, nutation {{nutationHz}} hertz.",
       "controls": {
         "spinRate": "Vitesse de rotation propre",
+        "spinRateHelpText": "Réglez la vitesse de rotation initiale de la toupie autour de son axe de symétrie.",
         "initialTilt": "Inclinaison au lâcher",
+        "initialTiltHelpText": "Réglez l'angle initial de l'axe par rapport à la verticale avant le lâcher.",
         "releaseMode": "Mode de lâcher",
+        "releaseModeHelpText": "Choisissez l'impulsion latérale initiale donnée à la toupie au lâcher.",
         "friction": "Frottement",
-        "releaseAgain": "Relâcher la toupie"
+        "frictionHelpText": "Activez le frottement visqueux afin que la toupie perde progressivement sa rotation et son énergie.",
+        "releaseAgain": "Relâcher la toupie",
+        "releaseAgainHelpText": "Relancez la toupie avec la vitesse de rotation, l'inclinaison et le mode de lâcher choisis."
+      },
+      "responses": {
+        "frictionEnabled": "Frottement activé. La toupie ralentit progressivement.",
+        "frictionDisabled": "Frottement désactivé. L'énergie et le moment cinétique vertical sont conservés.",
+        "released": "Toupie relâchée avec les conditions initiales actuelles.",
+        "releaseModeChangedPattern": "Mode de lâcher défini sur {{mode}}. Toupie relâchée."
       }
     },
     "torqueFree": {
@@ -131,8 +151,18 @@
       "currentDetailsPattern": "Les composantes de rotation sont {{omega1}}, {{omega2}} et {{omega3}} radians par seconde autour des axes d'inertie maximale, intermédiaire et minimale. Basculements jusqu'ici : {{flips}}.",
       "controls": {
         "spinAxis": "Axe de rotation du bloc",
+        "spinAxisHelpText": "Choisissez autour de quel axe principal d'inertie lancer la rotation du bloc.",
         "spinRate": "Vitesse de rotation initiale",
-        "nudge": "Oscillation de lancement"
+        "spinRateHelpText": "Réglez la vitesse angulaire initiale du bloc en culbute.",
+        "nudge": "Oscillation de lancement",
+        "nudgeHelpText": "Ajoutez une petite perturbation transversale au lancer pour que l'instabilité de l'axe intermédiaire puisse croître."
+      },
+      "responses": {
+        "nudgeEnabled": "Oscillation de lancement activée.",
+        "nudgeDisabled": "Oscillation de lancement désactivée.",
+        "axisStable": "Bloc lancé autour d'un axe principal stable.",
+        "axisUnstable": "Bloc lancé autour de l'axe intermédiaire instable ; des basculements périodiques sont attendus.",
+        "flipDetectedPattern": "Le bloc a basculé ; total des basculements : {{flips}}."
       }
     }
   },

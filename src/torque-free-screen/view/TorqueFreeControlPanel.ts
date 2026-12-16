@@ -77,6 +77,7 @@ export class TorqueFreeControlPanel extends PrecessionPanel {
     const axisComboBox = new ComboBox<SpinAxis>(model.spinAxisProperty, axisItems, listParent, {
       ...PRECESSION_COMBO_BOX_OPTIONS,
       accessibleName: a11y.controls.spinAxisStringProperty,
+      accessibleHelpText: a11y.controls.spinAxisHelpTextStringProperty,
       listPosition: "below",
     });
 
@@ -99,6 +100,7 @@ export class TorqueFreeControlPanel extends PrecessionPanel {
           thumbSize: new Dimension2(CONTROL_DIMENSIONS.SLIDER_THUMB_WIDTH, CONTROL_DIMENSIONS.SLIDER_THUMB_HEIGHT),
         },
         accessibleName: a11y.controls.spinRateStringProperty,
+        accessibleHelpText: a11y.controls.spinRateHelpTextStringProperty,
       },
     );
 
@@ -113,6 +115,9 @@ export class TorqueFreeControlPanel extends PrecessionPanel {
         checkboxColor: PrecessionColors.textColorProperty,
         checkboxColorBackground: PrecessionColors.panelBackgroundColorProperty,
         accessibleName: a11y.controls.nudgeStringProperty,
+        accessibleHelpText: a11y.controls.nudgeHelpTextStringProperty,
+        accessibleContextResponseChecked: a11y.responses.nudgeEnabledStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.nudgeDisabledStringProperty,
         boxWidth: CONTROL_DIMENSIONS.CHECKBOX_BOX_WIDTH,
       },
     );

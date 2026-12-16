@@ -101,10 +101,19 @@
       "currentDetailsPattern": "Predicted precession rate is {{predictedHz}} hertz. Measured slope is {{measuredHz}} hertz.",
       "controls": {
         "spinRate": "Spin rate",
+        "spinRateHelpText": "Adjust how fast the gyroscope wheel spins; faster spin slows precession.",
         "armMass": "Counterweight mass",
+        "armMassHelpText": "Change the counterweight mass to alter gravitational torque on the axle.",
         "pivotDistance": "Pivot to counterweight distance",
+        "pivotDistanceHelpText": "Move the counterweight farther from the pivot to increase torque.",
         "tiltAngle": "Axle tilt from vertical",
-        "pivotAtCom": "Pivot at center of mass"
+        "tiltAngleHelpText": "Tilt the axle from vertical to test whether tilt affects the precession rate.",
+        "pivotAtCom": "Pivot at center of mass",
+        "pivotAtComHelpText": "Move the pivot to the center of mass to eliminate torque and stop precession."
+      },
+      "responses": {
+        "pivotAtComEnabled": "Pivot at center of mass. Torque is zero and precession stopped.",
+        "pivotAtComDisabled": "Pivot off center of mass. Gravitational torque resumed precession."
       }
     },
     "nutation": {
@@ -116,10 +125,21 @@
       "currentDetailsPattern": "The axle is tilted {{tilt}} degrees from vertical, nutating between {{thetaMin}} and {{thetaMax}} degrees. Mean precession is {{precessionHz}} hertz and nutation is {{nutationHz}} hertz.",
       "controls": {
         "spinRate": "Spin rate about the axle",
+        "spinRateHelpText": "Set the top's initial spin rate about its symmetry axis.",
         "initialTilt": "Release tilt from vertical",
+        "initialTiltHelpText": "Set the starting angle of the axle from vertical before release.",
         "releaseMode": "How the top is released",
+        "releaseModeHelpText": "Choose the initial sideways motion given to the top at release.",
         "friction": "Friction",
-        "releaseAgain": "Release the top again"
+        "frictionHelpText": "Turn on viscous drag so the top gradually loses spin and energy.",
+        "releaseAgain": "Release the top again",
+        "releaseAgainHelpText": "Restart the top from the selected spin rate, tilt, and release mode."
+      },
+      "responses": {
+        "frictionEnabled": "Friction turned on. The top gradually spins down.",
+        "frictionDisabled": "Friction turned off. Energy and vertical angular momentum are conserved.",
+        "released": "Top released with current initial conditions.",
+        "releaseModeChangedPattern": "Release mode changed to {{mode}}. Top re-released."
       }
     },
     "torqueFree": {
@@ -131,8 +151,18 @@
       "currentDetailsPattern": "Spin components are {{omega1}}, {{omega2}} and {{omega3}} radians per second about the largest, intermediate and smallest inertia axes. Flips so far: {{flips}}.",
       "controls": {
         "spinAxis": "Axis to spin the block about",
+        "spinAxisHelpText": "Choose which principal inertia axis to launch the block spinning about.",
         "spinRate": "Launch spin rate",
-        "nudge": "Launch wobble"
+        "spinRateHelpText": "Set the initial angular speed of the tumbling block.",
+        "nudge": "Launch wobble",
+        "nudgeHelpText": "Add a small transverse disturbance at launch so intermediate-axis instability can grow."
+      },
+      "responses": {
+        "nudgeEnabled": "Launch wobble enabled.",
+        "nudgeDisabled": "Launch wobble disabled.",
+        "axisStable": "Block launched about a stable principal axis.",
+        "axisUnstable": "Block launched about the unstable intermediate axis; expect periodic flips.",
+        "flipDetectedPattern": "Block flipped; total flips: {{flips}}."
       }
     }
   },
