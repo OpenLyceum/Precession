@@ -19,7 +19,6 @@
     "readoutsTitle": "Rates",
     "formulaHint": "Ω = M g l / (I₃ ω) — faster spin, slower precession. Tilt cancels out.",
     "validityWarning": "Ω is no longer small next to ω, so this closed form is only rough here. A real top would nutate — see the Nutation screen.",
-    "tiltHint": "Change the tilt: Ω does not move.",
     "spinSlowed": "Wheel drawn slowed — see the spin readout",
     "phiAxisLabel": "φ (rad)",
     "timeAxisLabel": "t (s)",

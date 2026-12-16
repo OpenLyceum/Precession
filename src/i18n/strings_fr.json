@@ -19,7 +19,6 @@
     "readoutsTitle": "Vitesses",
     "formulaHint": "Ω = M g l / (I₃ ω) — rotation plus rapide, précession plus lente. L'inclinaison s'annule.",
     "validityWarning": "Ω n'est plus petit devant ω : cette formule fermée n'est qu'approximative ici. Une vraie toupie nuterait — voir l'écran Nutation.",
-    "tiltHint": "Changez l'inclinaison : Ω ne bouge pas.",
     "spinSlowed": "Roue dessinée au ralenti — voir la valeur de rotation",
     "phiAxisLabel": "φ (rad)",
     "timeAxisLabel": "t (s)",

@@ -19,7 +19,6 @@
     "readoutsTitle": "Tasas",
     "formulaHint": "Ω = M g l / (I₃ ω) — más giro, precesión más lenta. La inclinación se cancela.",
     "validityWarning": "Ω ya no es pequeño frente a ω, así que esta fórmula cerrada solo es aproximada aquí. Una peonza real nutaría — vea la pantalla Nutación.",
-    "tiltHint": "Cambie la inclinación: Ω no varía.",
     "spinSlowed": "Rueda dibujada a cámara lenta — vea el valor de giro",
     "phiAxisLabel": "φ (rad)",
     "timeAxisLabel": "t (s)",
