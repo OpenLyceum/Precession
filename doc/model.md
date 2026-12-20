@@ -72,48 +72,6 @@ The simulation integrates \(\dot\phi = \Omega\) and compares the measured slope 
 
 **Spin-up transient:** the actual spin rate \(\omega(t)\) starts at the default target and approaches slider changes with a first-order time constant of 1.5 s, so the \(\phi\)–\(t\) graph curves briefly before settling to a line.
 
-### Model / View / Property map (Screen 1)
-
-#### Model (`SteadyPrecessionModel`)
-
-| Property | Type | Role |
-|---|---|---|
-| `timer` | `TimeModel` | Play/pause and simulation clock (`initiallyPlaying: true`) |
-| `timeSpeedProperty` | `EnumerationProperty<TimeSpeed>` | Normal or slow motion (0.25×) |
-| `spinRateProperty` | `NumberProperty` | Target spin rate \(\omega\) (rad/s) |
-| `armMassProperty` | `NumberProperty` | Counterweight mass \(m\) (kg) |
-| `pivotToMassDistanceProperty` | `NumberProperty` | Lever arm \(L\) (m) |
-| `pivotAtCenterOfMassProperty` | `BooleanProperty` | Zero-torque demonstration |
-| `tiltAngleProperty` | `NumberProperty` | Axle tilt \(\theta\) (rad) |
-| `precessionAngleProperty` | `NumberProperty` | Integrated \(\phi\) |
-| `spinAngleProperty` | `NumberProperty` | Disk spin phase (visual) |
-| `actualSpinRateProperty` | `NumberProperty` | Spin rate during spin-up |
-| `predictedPrecessionRateProperty` | `DerivedProperty` | \(\Omega = (M_d+m)g d_{\mathrm{cm}} / (I_d\omega)\) |
-| `measuredPrecessionRateProperty` | `NumberProperty` | Slope of \(\phi(t)\) updated from rolling buffer |
-| `gyroscopicRatioProperty` | `DerivedProperty` | \(\Omega/\omega\) |
-| `idealizationValidProperty` | `DerivedProperty` | True while \(\Omega/\omega \le 0.08\) |
-| `torqueReadoutProperty` | `DerivedProperty` | Formatted \(\tau\) |
-| `precessionComparisonProperty` | `DerivedProperty` | \(\Omega_{\mathrm{pred}}\) vs \(\Omega_{\mathrm{meas}}\) |
-
-Pure physics: `src/common/rigid-body/SteadyPrecessionPhysics.ts`.
-
-#### View (`SteadyPrecessionScreenView`)
-
-| Node | Binds to |
-|---|---|
-| `GyroscopeSceneNode` | \(\phi\), \(L\), \(\theta\) — 3-D projected axle, wheel, counterweight, stand |
-| `VectorDiagramNode` | \(\mathbf{L}\), \(m\mathbf{g}\), \(\boldsymbol{\tau}\), \(\boldsymbol{\Omega}\) |
-| `PrecessionAngleGraphNode` | Rolling \(\phi\) vs \(t\) |
-| `SteadyPrecessionControlPanel` | Sliders + COM toggle + readouts + fast-top warning |
-| `TimeControlNode` | `timer.isPlayingProperty`, `timeSpeedProperty`, `model.stepOnce` |
-| `ResetAllButton` | `model.reset()` |
-
-### Simplifications (Screen 1)
-
-- Steady-precession kinematics only — \(\theta\) is held at the slider value and nutation is deferred to Screen 2.
-- Symmetric rotor with spin inertia \(I_d = \frac{1}{2}M_d R^2\) (axle and counterweight thickness neglected about the spin axis).
-- Visual spin rate is rate-capped (`SpinPhase`) above `MAX_LEGIBLE_SPIN_RAD_S` with rotational blur so fast wheels do not strobe at 60 fps.
-
 ## Screen 2 — Nutation (`HeavySymmetricTopPhysics.ts`)
 
 Full heavy-symmetric-top Lagrangian in \(z\)-\(x\)-\(z\) Euler angles \((\theta, \phi, \psi)\):
@@ -139,6 +97,13 @@ coupled to a unit quaternion carrying body orientation into world coordinates, i
 
 - **Apparatus & controls:** uniform rectangular block of mass \(0.5\text{ kg}\) and sides \(0.10 \times 0.22 \times 0.34\text{ m}\) along body \(x, y, z\), giving \(I_1 > I_2 > I_3\) so body \(y\) is the unstable intermediate axis. Controls choose the launch axis (`maxInertia`, `intermediate`, `minInertia`), launch spin rate \(\omega_0 \in [2, 12]\text{ rad/s}\) (default 6), optional deterministic 4% transverse wobble (`TUMBLE_NUDGE_FRACTION = 0.04`), and normal/slow speed (0.25×).
 - **Invariants and flips:** kinetic energy \(T = \frac{1}{2}\sum I_i\omega_i^2\) and world angular momentum \(\mathbf{L}\) are conserved throughout. `FlipTracker` watches the launch axis's alignment with \(\mathbf{L}\) using hysteresis to count periodic flips and measure the mean flip period.
+
+## Simplifications and assumptions
+
+- **Steady Precession** enforces idealized fast-top kinematics (\(\theta\) fixed at the slider value, thin-disk spin inertia \(I_d = \frac{1}{2}M_d R^2\) with massless axle and point-axis counterweight), warning once \(\Omega/\omega > 0.08\) that a physical top would nutate.
+- **Nutation** integrates with fixed-step RK4 (`0.5 ms` substep), models pivot losses as simple linear viscous drags (`tipDrag`, `spinDrag`), and places an inelastic mechanical stop at \(\theta_{\max} = 90^\circ\) rather than modelling table bounce or rolling pivot slip.
+- **Torque-Free Tumbling** treats the block as perfectly rigid in vacuum with no internal energy dissipation; the unit quaternion is renormalized each `1 ms` RK4 substep.
+- **Visual spin rate cap:** wheel spoke rotation is rate-capped (`SpinPhase`) above `MAX_LEGIBLE_SPIN_RAD_S` with motion blur so high spin frequencies do not strobe at `60 fps`.
 
 ## References
 

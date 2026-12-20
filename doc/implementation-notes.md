@@ -1,55 +1,61 @@
-# Implementation Notes — Rigid Body Precession
+# Rigid Body Precession — Implementation Notes
 
-Developer notes for the three-screen gyroscope. Educator-facing physics for all three screens is in [model.md](./model.md).
+Developer notes for the three-screen gyroscope simulation. Educator-facing equations, ranges and
+simplifications are in [model.md](./model.md).
 
 ## Architecture
 
-Each screen owns its model and view. Shared rigid-body math and the 3-D drawing helpers live under `src/common/`.
+Each screen owns an independent model and view; pure rigid-body solvers and 2D projected-3D
+rendering helpers live under `src/common/`:
 
 ```
-main.ts
-  ├─ steady-precession-screen/   idealized Ω = τ/(Iω)
-  ├─ nutation-screen/            heavy symmetric top (Lagrangian, RK4)
-  ├─ torque-free-screen/         Euler's equations, the tennis-racket flip
-  └─ preferences/                PrecessionPreferencesModel, PrecessionPreferencesNode, precessionQueryParameters
+src/main.ts
+  ├─ src/steady-precession-screen/   SteadyPrecessionModel / View (closed-form Ω = τ/(Iω sin θ))
+  ├─ src/nutation-screen/            NutationModel / View (Lagrangian z-x-z Euler angles, 0.5 ms RK4)
+  └─ src/torque-free-screen/         TorqueFreeModel / View (Euler + unit quaternion, 1 ms RK4)
 
 src/common/
-  ├─ rigid-body/                 physics shared by the screens
-  ├─ view/                       camera, wheel, charts, stage
-  ├─ PrecessionScreenIcons.ts
-  ├─ PrecessionPanel.ts
-  ├─ PrecessionButtonOptions.ts
-  └─ TimeModel.ts
+  ├─ rigid-body/   SteadyPrecessionPhysics, HeavySymmetricTopPhysics, TorqueFreePhysics,
+  │                FlipTracker, TopTipTrace, PrecessionDataSeries
+  ├─ view/         Camera3D, GyroStageNode, SpinningWheelNode, TumblingBoxNode, SpinPhase,
+  │                CylinderShapes, BambooChartUtils, PlayAreaPanel, UnitProxyProperty
+  └─ PrecessionScreenIcons.ts, PrecessionPanel.ts, PrecessionButtonOptions.ts, TimeModel.ts
 ```
 
-`src/preferences/` is wired into `src/main.ts` (`PrecessionPreferencesModel` and `PrecessionPreferencesNode`) as a placeholder ready for future sim-specific preferences; currently only framework Preferences (projector mode, interactive highlights, dynamic locale) expose user controls.
+All three screen models compose `TimeModel` (`1×` and `0.25×` slow motion), gating `step(dt)` on
+`timer.isPlayingProperty` and routing manual steps through `stepOnce(dt)`. `src/preferences/` is
+wired as an empty Simulation-tab shell ready for future sim-specific preferences.
 
-New screens should copy `src/steady-precession-screen/`.
+## Key design decisions
 
-## Screens
-
-| Folder | Model | Integration |
-|---|---|---|
-| `src/steady-precession-screen/` | `SteadyPrecessionModel` | Closed form in `SteadyPrecessionPhysics.ts` |
-| `src/nutation-screen/` | `NutationModel` | `HeavySymmetricTopPhysics.ts` (Lagrangian RK4) |
-| `src/torque-free-screen/` | `TorqueFreeModel` | `TorqueFreePhysics.ts` (Euler + quaternion RK4) |
-
-`TimeModel` (`src/common/TimeModel.ts`, options API — e.g. `new TimeModel({ initiallyPlaying: true })`) is composed into all three screen models. Each model gates `step(dt)` on `timer.isPlayingProperty` and routes step-forward to `stepOnce(dt)`. Screen icons live in `src/common/PrecessionScreenIcons.ts`.
+- **Scenery-free physics modules (`src/common/rigid-body/`).** Closed-form steady precession, the
+  Lagrangian heavy top (including cubic turning-point bisection and critical/sleeping spin
+  thresholds) and quaternion-coupled Euler equations are pure functions over plain numbers/records,
+  keeping numerical conservation tests independent of Scenery.
+- **`UnitProxyProperty` at the UI boundary.** Models store angles in radians and spin rates in
+  `rad/s`; sliders and readouts that work in degrees or `Hz` bind through `UnitProxyProperty` so
+  conversions never leak into physics formulas.
+- **Projected-3D stage (`Camera3D` + `SpinPhase`).** `Camera3D` projects 3D axle, wheel and block
+  geometry onto 2D Kite shapes (`SpinningWheelNode`, `TumblingBoxNode`, `CylinderShapes`). Because
+  a wheel spinning at `20 Hz` aliases badly at `60 fps`, `SpinPhase` caps visual spoke advancement
+  above `MAX_LEGIBLE_SPIN_RAD_S` and blends rotational blur while leaving the physics `ω` untouched.
+- **Hysteretic flip counting (`FlipTracker`).** Near the separatrix on Torque-Free Tumbling, tiny
+  numerical jitter around alignment zero would double-count intermediate-axis flips; `FlipTracker`
+  requires opposite-hemisphere threshold crossings before recording a flip and updating the mean
+  period.
 
 ## Accessibility
 
-Every screen ships PDOM names, a live `*ScreenSummaryContent`, an explicit `pdomOrder`, and a `*KeyboardHelpContent`. In particular, `TorqueFreeKeyboardHelpContent` documents its sliders (`SliderControlsKeyboardHelpSection`), playback (`TimeControlsKeyboardHelpSection`), launch-axis selector (`ComboBoxKeyboardHelpSection`), and checkboxes/basic actions (`BasicActionsKeyboardHelpSection({ withCheckboxContent: true })`).
+Every screen ships localized PDOM names, a live `*ScreenSummaryContent`, an explicit `pdomOrder` on
+a child wrapper, and a per-screen `*KeyboardHelpContent` combining slider, playback, checkbox and
+(on Torque-Free Tumbling) launch-axis combo-box sections.
 
-## Adding a screen
+## Testing
 
-Follow [SceneryStackTemplate `doc/multi-screen.md`](https://github.com/OpenLyceum/SceneryStackTemplate/blob/main/doc/multi-screen.md). Mirror `src/steady-precession-screen/`, register the screen in `src/main.ts`, add the locale keys, and wire `homeScreenIcon` and `navigationBarIcon` from `src/common/PrecessionScreenIcons.ts`.
-
-## Testing and runtime
-
-- **Runtime.** Node >= 26 (`engines` / `devEngines`), TypeScript 7, Biome, dependency-cruiser (`npm run check:architecture`), and knip (`npm run check:unused`).
-- **Unit & leak tests (`npm test`).** Vitest (`happy-dom`, `tests/setup.ts`, `--expose-gc`) covers physics, `Camera3D`, `TimeModel`, `FlipTracker`, `UnitProxyProperty`, `BambooChartUtils`, screen models, and `tests/memory-leak.test.ts`.
-- **Fuzz & soak.** Playwright runs pointer/keyboard fuzz (`tests/fuzz/fuzz.spec.ts` via `npm run test:fuzz[:quick|:long]`) and headless + browser memory soaks (`tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` via `npm run test:soak`).
-
-## PWA
-
-After `npm run build`, the sim is installable offline via Workbox (`dist/manifest.webmanifest`).
+- Pure physics and helper suites: `tests/SteadyPrecessionPhysics.test.ts`,
+  `tests/HeavySymmetricTopPhysics.test.ts` (energy, `p_φ`, `p_ψ` conservation and turning points),
+  `tests/TorqueFreePhysics.test.ts` (`T` and `|L|` conservation, intermediate-axis instability),
+  `tests/FlipTracker.test.ts`, `tests/Camera3D.test.ts`, `tests/UnitProxyProperty.test.ts`,
+  `tests/BambooChartUtils.test.ts` and `tests/TimeModel.test.ts`.
+- Screen-model and disposal suites: `tests/SteadyPrecessionModel.test.ts`,
+  `tests/NutationModel.test.ts`, `tests/TorqueFreeModel.test.ts` and `tests/memory-leak.test.ts`.
