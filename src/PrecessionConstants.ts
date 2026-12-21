@@ -25,6 +25,7 @@ export const PRECESSION_FONTS = {
   SMALL_LABEL: new PhetFont({ size: 11, weight: "bold" }),
   CAPTION: new PhetFont({ size: 10 }),
   PREFERENCES_HEADING: new PhetFont({ size: 18, weight: "bold" }),
+  PREFERENCES_LABEL: new PhetFont(14),
 } as const;
 
 /** Shared panel margins, layout spacings, and bottom chrome clearance (px). */

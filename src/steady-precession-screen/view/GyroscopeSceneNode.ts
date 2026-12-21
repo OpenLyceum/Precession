@@ -12,7 +12,7 @@
  * turns an ambiguous ellipse into an object.
  */
 
-import { Multilink } from "scenerystack/axon";
+import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Vector2, Vector3 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, Node, Path, Rectangle, Text } from "scenerystack/scenery";
@@ -99,7 +99,10 @@ function horizontalArc(camera: Camera3D, z: number, radius: number, from: number
 export class GyroscopeSceneNode extends Node {
   private readonly spinPhase = new SpinPhaseTracker();
 
-  public constructor(model: SteadyPrecessionModel) {
+  /**
+   * @param showVectorsProperty - whether L, mg, τ and Ω are drawn on the apparatus
+   */
+  public constructor(model: SteadyPrecessionModel, showVectorsProperty: TReadOnlyProperty<boolean>) {
     super();
     const strings = StringManager.getInstance().getSteadyPrecessionStrings();
     this.localBounds = new Bounds2(0, 0, GYROSCOPE_SCENE_WIDTH, GYROSCOPE_SCENE_HEIGHT);
@@ -233,14 +236,19 @@ export class GyroscopeSceneNode extends Node {
       tiltArc,
       tiltLabel,
       pivotDot,
-      momentumArrow,
-      momentumLabel,
-      weightArrow,
-      weightLabel,
-      torqueArrow,
-      torqueLabel,
-      precessionArrow,
-      precessionLabel,
+      new Node({
+        visibleProperty: showVectorsProperty,
+        children: [
+          momentumArrow,
+          momentumLabel,
+          weightArrow,
+          weightLabel,
+          torqueArrow,
+          torqueLabel,
+          precessionArrow,
+          precessionLabel,
+        ],
+      }),
       orbitNear,
       orbitTrail,
       tipDot,

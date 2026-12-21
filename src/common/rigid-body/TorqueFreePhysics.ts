@@ -48,6 +48,9 @@ export type Rotation = {
 
 export const IDENTITY_ROTATION: Rotation = { x: 0, y: 0, z: 0, w: 1 };
 
+/** The principal axes a block can be launched about, largest moment first. */
+export const SPIN_AXES = ["maxInertia", "intermediate", "minInertia"] as const;
+
 export type TorqueFreeState = {
   /** Angular velocity in the *body* frame (rad/s). */
   readonly omega: Vector3;

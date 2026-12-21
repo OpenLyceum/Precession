@@ -23,8 +23,24 @@ src/common/
 ```
 
 All three screen models compose `TimeModel` (`1×` and `0.25×` slow motion), gating `step(dt)` on
-`timer.isPlayingProperty` and routing manual steps through `stepOnce(dt)`. `src/preferences/` is
-wired as an empty Simulation-tab shell ready for future sim-specific preferences.
+`timer.isPlayingProperty` and routing manual steps through `stepOnce(dt)`. `src/preferences/`
+declares the sim's query parameters and the Preferences → Simulation tab (see below).
+
+## Query parameters and preferences
+
+Declared in `src/preferences/precessionQueryParameters.ts`. The enum values come from
+`RELEASE_MODES` (`HeavySymmetricTopPhysics.ts`) and `SPIN_AXES` (`TorqueFreePhysics.ts`), the same
+lists the models validate against.
+
+| Parameter | Type | Default | Effect |
+|---|---|---|---|
+| `showVectors` | boolean | `true` | Draws L, mg, τ and Ω on the Steady Precession gyroscope and L and ω on the Torque-Free block. Live preference: `PrecessionPreferencesModel.showVectorsProperty`, a Preferences → Simulation checkbox. `main.ts` passes the preferences model to those two screens; `GyroscopeSceneNode` and `TumbleSceneNode` bind a wrapper Node's `visibleProperty` to it. The Vector Diagram panel is unaffected. |
+| `releaseMode` | `cusp` \| `loop` \| `smooth` \| `steady` | `cusp` | Initial value of `NutationModel.releaseModeProperty`. |
+| `spinAxis` | `maxInertia` \| `intermediate` \| `minInertia` | `intermediate` | Initial value of `TorqueFreeModel.spinAxisProperty`. |
+
+`releaseMode` and `spinAxis` are startup presets, not preferences: each screen already has a combo
+box for them, so a second control in the dialog would only duplicate it. The models read the query
+parameter directly as the Property's initial value, so Reset All returns to the preset.
 
 ## Key design decisions
 
@@ -59,3 +75,5 @@ a child wrapper, and a per-screen `*KeyboardHelpContent` combining slider, playb
   `tests/BambooChartUtils.test.ts` and `tests/TimeModel.test.ts`.
 - Screen-model and disposal suites: `tests/SteadyPrecessionModel.test.ts`,
   `tests/NutationModel.test.ts`, `tests/TorqueFreeModel.test.ts` and `tests/memory-leak.test.ts`.
+- `tests/preferences.test.ts`: query-parameter defaults, the launch presets surviving Reset All,
+  and the `showVectors` preference hiding and showing the arrows on both 3-D scenes.

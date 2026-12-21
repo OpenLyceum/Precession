@@ -36,6 +36,7 @@ import {
   kineticEnergy,
   type Rotation,
   rotateToWorld,
+  SPIN_AXES,
   stepTorqueFree,
   type TorqueFreeState,
 } from "../../common/rigid-body/TorqueFreePhysics.js";
@@ -48,6 +49,7 @@ import {
   TUMBLE_NUDGE_FRACTION,
   TUMBLE_SAMPLE_INTERVAL_S,
 } from "../../PrecessionConstants.js";
+import precessionQueryParameters from "../../preferences/precessionQueryParameters.js";
 
 /**
  * Which principal axis the block is set spinning about, named by its moment of
@@ -57,7 +59,7 @@ import {
  * to the largest face, carries the largest moment; body z, the long axis, the
  * smallest; and body y is the intermediate one that will not hold still.
  */
-export type SpinAxis = "maxInertia" | "intermediate" | "minInertia";
+export type SpinAxis = (typeof SPIN_AXES)[number];
 
 const AXIS_VECTORS: Record<SpinAxis, Vector3> = {
   maxInertia: new Vector3(1, 0, 0),
@@ -79,8 +81,8 @@ export class TorqueFreeModel implements TModel {
   // ── Launch parameters ───────────────────────────────────────────────────────
 
   /** Which principal axis the block is spun about at launch. */
-  public readonly spinAxisProperty = new StringUnionProperty<SpinAxis>("intermediate", {
-    validValues: ["maxInertia", "intermediate", "minInertia"],
+  public readonly spinAxisProperty = new StringUnionProperty<SpinAxis>(precessionQueryParameters.spinAxis as SpinAxis, {
+    validValues: SPIN_AXES,
   });
   /** Spin rate at launch (rad/s). */
   public readonly spinRateProperty = new NumberProperty(DEFAULT_TUMBLE_SPIN_RAD_S);

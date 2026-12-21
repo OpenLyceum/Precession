@@ -5,23 +5,28 @@
  * Simulation. Each preference Property takes its initial value from the
  * corresponding query parameter in precessionQueryParameters.
  *
- * Currently empty — add Properties here when the sim gains real preferences.
- * The constructor keeps an optional tandem so main.ts can pass one without
- * changing call sites when preferences are added later.
+ * The sim's one live preference is whether the 3-D apparatus carries its vector
+ * arrows. `releaseMode` and `spinAxis` are startup presets read by the models.
  */
 
+import { BooleanProperty } from "scenerystack/axon";
 import type { Tandem } from "scenerystack/tandem";
 import PrecessionNamespace from "../PrecessionNamespace.js";
-import "./precessionQueryParameters.js";
+import precessionQueryParameters from "./precessionQueryParameters.js";
 
 export class PrecessionPreferencesModel {
-  // biome-ignore lint/complexity/noUselessConstructor: tandem reserved for future preference Properties
-  public constructor(_tandem?: Tandem) {
-    // No sim-specific preferences yet.
+  /** Whether the gyroscope and the tumbling block draw their vector arrows. */
+  public readonly showVectorsProperty: BooleanProperty;
+
+  public constructor(tandem?: Tandem) {
+    this.showVectorsProperty = new BooleanProperty(
+      precessionQueryParameters.showVectors,
+      tandem ? { tandem: tandem.createTandem("showVectorsProperty") } : undefined,
+    );
   }
 
   public reset(): void {
-    // No-op until preferences are added.
+    this.showVectorsProperty.reset();
   }
 }
 

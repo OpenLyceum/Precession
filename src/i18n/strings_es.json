@@ -167,6 +167,7 @@
     }
   },
   "preferences": {
-    "title": "Simulación"
+    "title": "Simulación",
+    "showVectors": "Mostrar las flechas de los vectores en el giroscopio y el bloque"
   }
 }

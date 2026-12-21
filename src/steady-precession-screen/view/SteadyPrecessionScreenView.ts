@@ -15,6 +15,7 @@ import { PlayAreaPanel } from "../../common/view/PlayAreaPanel.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
 import { SCREEN_VIEW_MARGIN, VIEW_SPACING } from "../../PrecessionConstants.js";
+import type { PrecessionPreferencesModel } from "../../preferences/PrecessionPreferencesModel.js";
 import type { SteadyPrecessionModel } from "../model/SteadyPrecessionModel.js";
 import { GyroscopeSceneNode } from "./GyroscopeSceneNode.js";
 import { PrecessionAngleGraphNode } from "./PrecessionAngleGraphNode.js";
@@ -25,7 +26,11 @@ import { VectorDiagramNode } from "./VectorDiagramNode.js";
 export type SteadyPrecessionScreenViewOptions = ScreenViewOptions;
 
 export class SteadyPrecessionScreenView extends ScreenView {
-  public constructor(model: SteadyPrecessionModel, providedOptions?: SteadyPrecessionScreenViewOptions) {
+  public constructor(
+    model: SteadyPrecessionModel,
+    preferences: PrecessionPreferencesModel,
+    providedOptions?: SteadyPrecessionScreenViewOptions,
+  ) {
     const options = optionize<SteadyPrecessionScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
         screenSummaryContent: new SteadyPrecessionScreenSummaryContent(model),
@@ -50,7 +55,10 @@ export class SteadyPrecessionScreenView extends ScreenView {
     const playAreaWidth = playAreaRight - SCREEN_VIEW_MARGIN;
     const playAreaBottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN - VIEW_SPACING.BOTTOM_CHROME_HEIGHT;
 
-    const gyroscopePanel = new PlayAreaPanel(strings.gyroscopeTitleStringProperty, new GyroscopeSceneNode(model));
+    const gyroscopePanel = new PlayAreaPanel(
+      strings.gyroscopeTitleStringProperty,
+      new GyroscopeSceneNode(model, preferences.showVectorsProperty),
+    );
     const vectorPanel = new PlayAreaPanel(strings.vectorDiagramTitleStringProperty, new VectorDiagramNode(model));
 
     const topRow = new HBox({

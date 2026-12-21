@@ -32,11 +32,11 @@ import { TorqueFreeScreen } from "./torque-free-screen/TorqueFreeScreen.js";
 onReadyToLaunch(() => {
   const stringManager = StringManager.getInstance();
 
-  // Simulation-specific preferences (wire query-parameter defaults when any are added).
+  // Simulation-specific preferences; initial values come from precessionQueryParameters.
   const simPreferences = new PrecessionPreferencesModel(Tandem.ROOT.createTandem("preferences"));
 
   const screens = [
-    new SteadyPrecessionScreen({
+    new SteadyPrecessionScreen(simPreferences, {
       tandem: Tandem.ROOT.createTandem("steadyPrecessionScreen"),
       backgroundColorProperty: PrecessionColors.backgroundColorProperty,
     }),
@@ -44,7 +44,7 @@ onReadyToLaunch(() => {
       tandem: Tandem.ROOT.createTandem("nutationScreen"),
       backgroundColorProperty: PrecessionColors.backgroundColorProperty,
     }),
-    new TorqueFreeScreen({
+    new TorqueFreeScreen(simPreferences, {
       tandem: Tandem.ROOT.createTandem("torqueFreeScreen"),
       backgroundColorProperty: PrecessionColors.backgroundColorProperty,
     }),

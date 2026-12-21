@@ -255,6 +255,7 @@ sentence at 11 px ends up illegible; `lineWrap` wraps it instead.
 | `tests/FlipTracker.test.ts` | Hysteresis behaviour: no false flips near the crossing, interval timing |
 | `tests/NutationModel.test.ts` | Screen 2 model wiring: release, re-release, trace bounds, friction, sleeping top |
 | `tests/TorqueFreeModel.test.ts` | Screen 3 model wiring: flip counting vs. predicted stability, pause/slow motion |
+| `tests/preferences.test.ts` | Query-parameter defaults, launch presets across Reset All, `showVectors` on both 3-D scenes |
 | `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression (fleet pattern) |
 | `tests/fuzz/fuzz.spec.ts` | Optional Playwright fuzz smoke via joist `?fuzz` |
 | `playwright.config.ts` | Chromium project + Vite webServer for fuzz |
@@ -265,11 +266,19 @@ sentence at 11 px ends up illegible; `lineWrap` wraps it instead.
 
 ## Development notes
 
-### Preferences
+### Preferences and query parameters
 
-No sim-specific preferences stubs. Framework Preferences (projector mode, locale) live in
-`main.ts` via `PreferencesModel`. Introduce `src/preferences/` only when a Simulation tab
-is needed.
+`src/preferences/precessionQueryParameters.ts` declares three public query parameters:
+
+- `showVectors` (default `true`) seeds `PrecessionPreferencesModel.showVectorsProperty`, the one
+  Preferences → Simulation checkbox. `SteadyPrecessionScreen` and `TorqueFreeScreen` take the
+  preferences model as their first argument, and their scene nodes bind the vector arrows' wrapper
+  Node to it, so it changes live.
+- `releaseMode` (default `cusp`) and `spinAxis` (default `intermediate`) are startup presets read
+  directly by `NutationModel` and `TorqueFreeModel` as initial Property values. They are not
+  preferences because the play area already has a combo box for each.
+
+Framework Preferences (projector mode, locale) live in `main.ts` via `PreferencesModel`.
 
 ### PWA
 

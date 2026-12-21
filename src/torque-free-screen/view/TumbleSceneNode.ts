@@ -103,7 +103,10 @@ function createInertiaCard(model: TorqueFreeModel): Node {
 export class TumbleSceneNode extends Node {
   private trail: Vector3[] = [];
 
-  public constructor(model: TorqueFreeModel) {
+  /**
+   * @param showVectorsProperty - whether L and ω are drawn on the block
+   */
+  public constructor(model: TorqueFreeModel, showVectorsProperty: TReadOnlyProperty<boolean>) {
     super();
     const torqueFree = StringManager.getInstance().getTorqueFreeStrings();
     this.localBounds = new Bounds2(0, 0, TUMBLE_SCENE_WIDTH, TUMBLE_SCENE_HEIGHT);
@@ -151,10 +154,10 @@ export class TumbleSceneNode extends Node {
       referencePlane,
       omegaTrail,
       box,
-      momentumArrow,
-      omegaArrow,
-      momentumLabel,
-      omegaLabel,
+      new Node({
+        visibleProperty: showVectorsProperty,
+        children: [momentumArrow, omegaArrow, momentumLabel, omegaLabel],
+      }),
       createInertiaCard(model),
     ];
 

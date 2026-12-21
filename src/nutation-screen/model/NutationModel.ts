@@ -45,6 +45,7 @@ import {
   NUTATION_TRANSVERSE_INERTIA_KG_M2,
   NUTATION_WHEEL_MASS_KG,
 } from "../../PrecessionConstants.js";
+import precessionQueryParameters from "../../preferences/precessionQueryParameters.js";
 
 /** Slow motion factor, so the ~1.6 Hz nutation can be followed by eye. */
 const SLOW_MOTION_FACTOR = 0.25;
@@ -62,7 +63,7 @@ export class NutationModel implements TModel {
   /** Tilt from the vertical at release (rad). */
   public readonly initialTiltProperty = new NumberProperty(DEFAULT_NUTATION_TILT_RAD, { units: "radians" });
   /** How the top is launched — sets φ̇(0), which selects cusps, loops, or waves. */
-  public readonly releaseModeProperty = new Property<ReleaseMode>("cusp");
+  public readonly releaseModeProperty = new Property<ReleaseMode>(precessionQueryParameters.releaseMode as ReleaseMode);
   /** Viscous drag and spin friction, which damp the nutation and spin the top down. */
   public readonly frictionEnabledProperty = new BooleanProperty(false);
 

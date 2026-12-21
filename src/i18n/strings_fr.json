@@ -167,6 +167,7 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "showVectors": "Afficher les flèches des vecteurs sur le gyroscope et le bloc"
   }
 }

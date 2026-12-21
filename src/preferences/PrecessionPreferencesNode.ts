@@ -1,11 +1,13 @@
 /**
  * PrecessionPreferencesNode.ts
  *
- * Custom preferences UI shown in Preferences → Simulation. Currently empty —
- * add controls here when the sim gains real preferences.
+ * Custom preferences UI shown in Preferences → Simulation. Controls are bound
+ * to PrecessionPreferencesModel Properties (whose initial values come from
+ * precessionQueryParameters).
  */
 
 import { Text, VBox } from "scenerystack/scenery";
+import { Checkbox } from "scenerystack/sun";
 import type { Tandem } from "scenerystack/tandem";
 import { StringManager } from "../i18n/StringManager.js";
 import PrecessionColors from "../PrecessionColors.js";
@@ -17,7 +19,7 @@ import type { PrecessionPreferencesModel } from "./PrecessionPreferencesModel.js
 const PREFERENCES_TEXT_FILL = PrecessionColors.controlSurfaceTextColorProperty;
 
 export class PrecessionPreferencesNode extends VBox {
-  public constructor(_preferencesModel: PrecessionPreferencesModel, _tandem?: Tandem) {
+  public constructor(preferencesModel: PrecessionPreferencesModel, tandem?: Tandem) {
     const prefStrings = StringManager.getInstance().getPreferences();
 
     const header = new Text(prefStrings.titleStringProperty, {
@@ -25,10 +27,25 @@ export class PrecessionPreferencesNode extends VBox {
       fill: PREFERENCES_TEXT_FILL,
     });
 
+    const showVectorsCheckbox = new Checkbox(
+      preferencesModel.showVectorsProperty,
+      new Text(prefStrings.showVectorsStringProperty, {
+        font: PRECESSION_FONTS.PREFERENCES_LABEL,
+        fill: PREFERENCES_TEXT_FILL,
+        maxWidth: 500,
+      }),
+      {
+        checkboxColor: PREFERENCES_TEXT_FILL,
+        checkboxColorBackground: PrecessionColors.controlSurfaceColorProperty,
+        spacing: 8,
+        ...(tandem && { tandem: tandem.createTandem("showVectorsCheckbox") }),
+      },
+    );
+
     super({
       align: "left",
       spacing: VIEW_SPACING.PREFERENCES_VBOX_SPACING,
-      children: [header],
+      children: [header, showVectorsCheckbox],
     });
   }
 }

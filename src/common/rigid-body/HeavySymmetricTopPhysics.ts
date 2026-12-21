@@ -93,6 +93,9 @@ export type ReleaseMode =
   /** Handed the exact steady-precession rate: the axis holds θ with no nutation. */
   | "steady";
 
+/** Every release mode, in the order the control panel lists them. */
+export const RELEASE_MODES: readonly ReleaseMode[] = ["cusp", "loop", "smooth", "steady"];
+
 export type NutationBand = {
   /** Smallest θ reached (highest the axis rises), rad. */
   readonly thetaMin: number;

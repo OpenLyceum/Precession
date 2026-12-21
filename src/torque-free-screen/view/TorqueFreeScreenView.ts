@@ -19,6 +19,7 @@ import { PlayAreaPanel } from "../../common/view/PlayAreaPanel.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
 import { SCREEN_VIEW_MARGIN, VIEW_SPACING } from "../../PrecessionConstants.js";
+import type { PrecessionPreferencesModel } from "../../preferences/PrecessionPreferencesModel.js";
 import type { TorqueFreeModel } from "../model/TorqueFreeModel.js";
 import { OmegaGraphNode } from "./OmegaGraphNode.js";
 import { TorqueFreeControlPanel } from "./TorqueFreeControlPanel.js";
@@ -28,7 +29,11 @@ import { TUMBLE_SCENE_WIDTH, TumbleSceneNode } from "./TumbleSceneNode.js";
 export type TorqueFreeScreenViewOptions = ScreenViewOptions;
 
 export class TorqueFreeScreenView extends ScreenView {
-  public constructor(model: TorqueFreeModel, providedOptions?: TorqueFreeScreenViewOptions) {
+  public constructor(
+    model: TorqueFreeModel,
+    preferences: PrecessionPreferencesModel,
+    providedOptions?: TorqueFreeScreenViewOptions,
+  ) {
     const options = optionize<TorqueFreeScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
         screenSummaryContent: new TorqueFreeScreenSummaryContent(model),
@@ -77,7 +82,10 @@ export class TorqueFreeScreenView extends ScreenView {
     const playAreaWidth = controlPanel.left - 2 * SCREEN_VIEW_MARGIN;
     const playAreaBottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN - VIEW_SPACING.BOTTOM_CHROME_HEIGHT;
 
-    const scenePanel = new PlayAreaPanel(strings.sceneTitleStringProperty, new TumbleSceneNode(model));
+    const scenePanel = new PlayAreaPanel(
+      strings.sceneTitleStringProperty,
+      new TumbleSceneNode(model, preferences.showVectorsProperty),
+    );
     const graphPanel = new PlayAreaPanel(
       strings.graphTitleStringProperty,
       new OmegaGraphNode(model, Math.max(320, TUMBLE_SCENE_WIDTH - 50)),
