@@ -198,6 +198,31 @@ describe("NutationModel", () => {
     model.dispose();
   });
 
+  it("judges the critical spin at the release tilt, not at the moving one", () => {
+    const model = new NutationModel();
+    model.spinRateProperty.value = 4;
+    const critical = model.criticalSpinProperty.value;
+    expect(model.aboveCriticalSpinProperty.value).toBe(false);
+    for (let i = 0; i < 300; i++) {
+      model.step(1 / 60);
+      expect(model.aboveCriticalSpinProperty.value).toBe(false);
+      expect(model.criticalSpinProperty.value).toBe(critical);
+    }
+    model.dispose();
+  });
+
+  it("records a stop contact until the next release", () => {
+    const model = new NutationModel();
+    run(model, 5);
+    expect(model.hasHitStopProperty.value).toBe(false);
+    model.spinRateProperty.value = 2;
+    run(model, 5);
+    expect(model.hasHitStopProperty.value).toBe(true);
+    model.release();
+    expect(model.hasHitStopProperty.value).toBe(false);
+    model.dispose();
+  });
+
   it("reset restores the launch parameters and clears the history", () => {
     const model = new NutationModel();
     model.releaseModeProperty.value = "loop";

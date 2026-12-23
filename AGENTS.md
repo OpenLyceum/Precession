@@ -121,7 +121,7 @@ Closed form only, deliberately idealized so the gyroscopic relation stands alone
 - **Ω = M g l / (I₃ ω), independent of the tilt.** τ = Mgl sin θ and the horizontal part of
   L is L sin θ, so dφ/dt = τ/(L sin θ) has the two sin θ factors cancel. The tilt slider
   exists so that can be discovered rather than asserted.
-- **`spinAxisInertia` is the disk alone.** The counterweight rides *on* the symmetry axis,
+- **`spinAxisInertia` is the disk alone.** The added weight rides *on* the symmetry axis,
   so its distance from that axis is zero and it contributes nothing to I₃. Adding an
   `m l²` term there (as a transverse-axis calculation would) makes the mass slider almost
   inert and drags Ω down by an order of magnitude.
@@ -148,20 +148,34 @@ real nutation. Key entry points:
   and the spin below which no steady precession exists
 - `totalEnergy`, `verticalAngularMomentum`, `spinAngularMomentum` — invariants, exact
   without friction; the test suite asserts they hold to 6+ decimal places over 10 s
+- `nutationFrequency` — exact at any spin (a complete elliptic integral via the AGM), not the
+  fast-top limit I₃ω₃/I₁, which is 24% high at the defaults; 0 when the axle hits the stop
 - `isSleepingTopStable` — whether a top spun this fast would *sleep* upright
   (I₃²ω₃² > 4 I₁ M g l). Surfaced as `sleepingStableProperty` and as a panel readout,
   and `NUTATION_TILT_RANGE` bottoms out at 3° so the prediction can actually be tested:
   above the critical spin the axis holds near vertical, below it the top falls to the stop
 
 Friction is a phenomenological viscous model (`tipDrag` on the center of mass, `spinDrag`
-on the spin), off by default. `maxTilt` is an inelastic mechanical stop where the axle
-rests against its mount — the nutation screen sets it to 90°.
+on the spin), off by default. The spin friction is a torque *along the symmetry axis*, so it
+contributes −c_s ω₃ cos θ to ṗ_φ as well; dropping that term makes a fast top climb and
+gain energy. `maxTilt` is an inelastic mechanical stop where the axle rests against its
+mount — the nutation screen sets it to 90°. Contact takes energy but keeps p_φ;
+`NutationModel.hasHitStopProperty` records it.
 
 Apparatus constants (`NUTATION_*` in `PrecessionConstants.ts`) are a
 demonstration gyroscope wheel. Note that ω_nut · Ω_slow = M g l / I₁ is fixed by the
 apparatus alone: a hand-sized top nutates at several hertz no matter how it is spun, so
 the wheel is deliberately large and short-armed to bring both timescales on screen at
-once (≈1.6 Hz nutation, ≈3 s per precession revolution), with a slow-motion option.
+once (≈1.3 Hz nutation, ≈3 s per precession revolution), with a slow-motion option.
+
+The panel's critical spin and below-critical warning are evaluated at the *release* tilt.
+
+### Redraw events on Screens 2 and 3
+
+`NutationModel` and `TorqueFreeModel` update several Properties per step. Views that draw the
+whole state listen to `stateChangedEmitter`, which fires after the Properties and the history
+buffers are all consistent. Linking to θ or ω directly redraws from a half-updated state,
+which stays on screen if the top is released while paused.
 
 ### Screen 3 — torque-free tumbling (`TorqueFreePhysics.ts`)
 
@@ -255,6 +269,7 @@ sentence at 11 px ends up illegible; `lineWrap` wraps it instead.
 | `tests/FlipTracker.test.ts` | Hysteresis behaviour: no false flips near the crossing, interval timing |
 | `tests/NutationModel.test.ts` | Screen 2 model wiring: release, re-release, trace bounds, friction, sleeping top |
 | `tests/TorqueFreeModel.test.ts` | Screen 3 model wiring: flip counting vs. predicted stability, pause/slow motion |
+| `tests/views.test.ts` | From-above inset direction, paused release/launch redraws, Nutation panel height |
 | `tests/preferences.test.ts` | Query-parameter defaults, launch presets across Reset All, `showVectors` on both 3-D scenes |
 | `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression (fleet pattern) |
 | `tests/fuzz/fuzz.spec.ts` | Optional Playwright fuzz smoke via joist `?fuzz` |

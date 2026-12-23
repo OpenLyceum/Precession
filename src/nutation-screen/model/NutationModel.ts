@@ -10,7 +10,14 @@
  * initial conditions rather than continuously variable properties of the motion.
  */
 
-import { BooleanProperty, DerivedProperty, EnumerationProperty, NumberProperty, Property } from "scenerystack/axon";
+import {
+  BooleanProperty,
+  DerivedProperty,
+  Emitter,
+  EnumerationProperty,
+  NumberProperty,
+  Property,
+} from "scenerystack/axon";
 import type { TModel } from "scenerystack/joist";
 import { TimeSpeed } from "scenerystack/scenery-phet";
 import {
@@ -47,7 +54,7 @@ import {
 } from "../../PrecessionConstants.js";
 import precessionQueryParameters from "../../preferences/precessionQueryParameters.js";
 
-/** Slow motion factor, so the ~1.6 Hz nutation can be followed by eye. */
+/** Slow motion factor, so the ~1.3 Hz nutation can be followed by eye. */
 const SLOW_MOTION_FACTOR = 0.25;
 
 export class NutationModel implements TModel {
@@ -76,17 +83,34 @@ export class NutationModel implements TModel {
   public readonly psiProperty = new NumberProperty(0, { units: "radians" });
   public readonly spinProperty = new NumberProperty(DEFAULT_NUTATION_SPIN_RAD_S);
 
+  /**
+   * Whether the axle has touched its mechanical stop since release. That contact is
+   * inelastic, so it is the one thing that removes energy while friction is off.
+   */
+  public readonly hasHitStopProperty = new BooleanProperty(false);
+
+  /**
+   * Fires once per release or step, after every state Property *and* the trace are
+   * up to date. Views that draw the state redraw from this rather than from the
+   * individual Properties, which change one at a time and would show a mixture of the
+   * old motion and the new one — for good, if the sim is paused.
+   */
+  public readonly stateChangedEmitter = new Emitter();
+
   // ── Derived readouts ────────────────────────────────────────────────────────
 
   /** [θ_min, θ_max] band the axis is confined to, from the current invariants. */
   public readonly nutationBandProperty;
   /** Mean precession rate measured from the tip trace (rad/s). */
   public readonly meanPrecessionRateProperty = new NumberProperty(0);
-  /** Nutation frequency I₃ω₃/I₁ (rad/s). */
+  /** Nutation frequency of the current motion (rad/s); 0 when it hits the stop instead of repeating. */
   public readonly nutationFrequencyProperty;
-  /** Minimum spin for steady precession at the current tilt (rad/s). */
+  /** Minimum spin for steady precession at the release tilt (rad/s). */
   public readonly criticalSpinProperty;
-  /** Whether the current spin admits steady precession at the current tilt. */
+  /**
+   * Whether the current spin admits steady precession at the release tilt. Judged there
+   * rather than at the moving θ, where the answer would change as the axis falls.
+   */
   public readonly aboveCriticalSpinProperty;
   /** Steady precession rate the top would need to hold its release tilt (rad/s). */
   public readonly steadyRateProperty;
@@ -99,7 +123,7 @@ export class NutationModel implements TModel {
    * readout can be checked rather than taken on trust.
    */
   public readonly sleepingStableProperty;
-  /** Total mechanical energy about the pivot (J) — constant while friction is off. */
+  /** Total mechanical energy about the pivot (J) — constant without friction or stop contact. */
   public readonly energyProperty;
   /** p_φ, angular momentum about the vertical (kg·m²/s) — also constant without friction. */
   public readonly verticalMomentumProperty;
@@ -113,17 +137,18 @@ export class NutationModel implements TModel {
       (): NutationBand => nutationTurningPoints(this.getParameters(), this.getState()),
     );
 
-    this.nutationFrequencyProperty = new DerivedProperty([this.spinProperty], (spin) =>
-      nutationFrequency(this.getParameters(), spin),
+    this.nutationFrequencyProperty = new DerivedProperty(
+      [this.thetaProperty, this.thetaDotProperty, this.phiDotProperty, this.spinProperty],
+      () => nutationFrequency(this.getParameters(), this.getState()),
     );
 
-    this.criticalSpinProperty = new DerivedProperty([this.thetaProperty], (theta) =>
-      criticalSpinRate(this.getParameters(), theta),
+    this.criticalSpinProperty = new DerivedProperty([this.initialTiltProperty], (tilt) =>
+      criticalSpinRate(this.getParameters(), tilt),
     );
 
     this.aboveCriticalSpinProperty = new DerivedProperty(
-      [this.spinProperty, this.thetaProperty],
-      (spin, theta) => steadyPrecessionRates(this.getParameters(), spin, theta).exists,
+      [this.spinProperty, this.initialTiltProperty],
+      (spin, tilt) => steadyPrecessionRates(this.getParameters(), spin, tilt).exists,
     );
 
     this.steadyRateProperty = new DerivedProperty([this.spinProperty, this.initialTiltProperty], (spin, tilt) =>
@@ -194,17 +219,22 @@ export class NutationModel implements TModel {
       this.releaseModeProperty.value,
     );
 
+    this.trace.clear();
+    this.sampleAccumulator = 0;
+    this.timer.timeProperty.value = 0;
+    this.meanPrecessionRateProperty.value = 0;
+    this.hasHitStopProperty.value = false;
+    this.setState(state);
+    this.stateChangedEmitter.emit();
+  }
+
+  private setState(state: HeavyTopState): void {
     this.thetaProperty.value = state.theta;
     this.thetaDotProperty.value = state.thetaDot;
     this.phiProperty.value = state.phi;
     this.phiDotProperty.value = state.phiDot;
     this.psiProperty.value = state.psi;
     this.spinProperty.value = state.spin;
-
-    this.trace.clear();
-    this.meanPrecessionRateProperty.value = 0;
-    this.sampleAccumulator = 0;
-    this.timer.timeProperty.value = 0;
   }
 
   public step(dt: number): void {
@@ -221,13 +251,9 @@ export class NutationModel implements TModel {
   }
 
   private advance(dt: number): void {
-    const next = stepHeavyTop(this.getParameters(), this.getState(), dt);
+    const { state: next, hitStop } = stepHeavyTop(this.getParameters(), this.getState(), dt);
+    this.setState(next);
 
-    this.thetaProperty.value = next.theta;
-    this.thetaDotProperty.value = next.thetaDot;
-    this.phiDotProperty.value = next.phiDot;
-    this.psiProperty.value = next.psi;
-    this.spinProperty.value = next.spin;
     // Update the measured rate after adding the latest trace sample.
     this.sampleAccumulator += dt;
     if (this.sampleAccumulator >= NUTATION_SAMPLE_INTERVAL_S) {
@@ -235,7 +261,10 @@ export class NutationModel implements TModel {
       this.sampleAccumulator = 0;
       this.meanPrecessionRateProperty.value = this.trace.estimateMeanPrecessionRate();
     }
-    this.phiProperty.value = next.phi;
+    if (hitStop) {
+      this.hasHitStopProperty.value = true;
+    }
+    this.stateChangedEmitter.emit();
   }
 
   public reset(): void {
@@ -261,6 +290,8 @@ export class NutationModel implements TModel {
     this.phiDotProperty.dispose();
     this.psiProperty.dispose();
     this.spinProperty.dispose();
+    this.hasHitStopProperty.dispose();
+    this.stateChangedEmitter.dispose();
     this.nutationBandProperty.dispose();
     this.meanPrecessionRateProperty.dispose();
     this.nutationFrequencyProperty.dispose();

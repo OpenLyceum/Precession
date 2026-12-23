@@ -11,7 +11,6 @@
  * This is the figure the textbooks draw, and it is worth its own panel.
  */
 
-import { Multilink } from "scenerystack/axon";
 import { Bounds2, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, Node, Path } from "scenerystack/scenery";
@@ -130,7 +129,7 @@ export class TipPathViewNode extends Node {
       tipDot.center = tipPoint(model.thetaProperty.value, model.phiProperty.value);
     };
 
-    Multilink.multilink([model.thetaProperty, model.phiProperty], update);
+    model.stateChangedEmitter.addListener(update);
     update();
   }
 }

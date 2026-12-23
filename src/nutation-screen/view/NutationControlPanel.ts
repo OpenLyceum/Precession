@@ -8,7 +8,7 @@
 
 import { DerivedProperty, type NumberProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, Range, roundSymmetric, toFixed } from "scenerystack/dot";
-import { type Color, HBox, Line, type Node, RichText, Text, VBox } from "scenerystack/scenery";
+import { type Color, GridBox, HBox, Line, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { NumberControl } from "scenerystack/scenery-phet";
 import { Checkbox, ComboBox, RectangularPushButton } from "scenerystack/sun";
 import {
@@ -201,9 +201,8 @@ export class NutationControlPanel extends PrecessionPanel {
       const max = toFixed((band.thetaMax * 180) / Math.PI, 1);
       return `${min}° – ${max}°`;
     });
-    const nutationValueProperty = new DerivedProperty(
-      [model.nutationFrequencyProperty],
-      (rate) => `${toFixed(rate * HZ_PER_RAD_S, 2)} Hz`,
+    const nutationValueProperty = new DerivedProperty([model.nutationFrequencyProperty], (rate) =>
+      rate > 0 ? `${toFixed(rate * HZ_PER_RAD_S, 2)} Hz` : "—",
     );
     const precessionValueProperty = new DerivedProperty(
       [model.meanPrecessionRateProperty],
@@ -213,8 +212,13 @@ export class NutationControlPanel extends PrecessionPanel {
       [model.criticalSpinProperty],
       (rate) => `${toFixed(rate * HZ_PER_RAD_S, 2)} Hz`,
     );
-    const criticalColorProperty = new DerivedProperty([model.aboveCriticalSpinProperty], (above) =>
-      above ? PrecessionColors.precessionColorProperty.value : PrecessionColors.warningColorProperty.value,
+    const criticalColorProperty = new DerivedProperty(
+      [
+        model.aboveCriticalSpinProperty,
+        PrecessionColors.precessionColorProperty,
+        PrecessionColors.warningColorProperty,
+      ],
+      (above, okColor, warningColor) => (above ? okColor : warningColor),
     );
 
     // A sleeping top is the one classic regime the tilt slider can now actually reach:
@@ -224,8 +228,9 @@ export class NutationControlPanel extends PrecessionPanel {
       [model.sleepingStableProperty, strings.sleepsStringProperty, strings.topplesStringProperty],
       (sleeps, sleepsText, topplesText) => (sleeps ? sleepsText : topplesText),
     );
-    const sleepColorProperty = new DerivedProperty([model.sleepingStableProperty], (sleeps) =>
-      sleeps ? PrecessionColors.precessionColorProperty.value : PrecessionColors.warningColorProperty.value,
+    const sleepColorProperty = new DerivedProperty(
+      [model.sleepingStableProperty, PrecessionColors.precessionColorProperty, PrecessionColors.warningColorProperty],
+      (sleeps, okColor, warningColor) => (sleeps ? okColor : warningColor),
     );
 
     // The two constants of the motion. With friction off they hold to many decimal
@@ -253,7 +258,7 @@ export class NutationControlPanel extends PrecessionPanel {
       font: PRECESSION_FONTS.NOTE,
       fill: PrecessionColors.warningColorProperty,
       lineWrap: contentWidth,
-      visibleProperty: new DerivedProperty([model.aboveCriticalSpinProperty], (above) => !above),
+      visibleProperty: DerivedProperty.not(model.aboveCriticalSpinProperty),
     });
 
     const sleepNote = new RichText(strings.sleepNoteStringProperty, {
@@ -263,7 +268,12 @@ export class NutationControlPanel extends PrecessionPanel {
       opacity: 0.7,
     });
 
-    const conservedNote = new RichText(strings.conservedNoteStringProperty, {
+    // Once the axle has hit its stop E is visibly lower, so say why in the same place.
+    const conservedTextProperty = new DerivedProperty(
+      [model.hasHitStopProperty, strings.conservedNoteStringProperty, strings.stopContactNoteStringProperty],
+      (hasHitStop, conservedText, stopText) => (hasHitStop ? stopText : conservedText),
+    );
+    const conservedNote = new RichText(conservedTextProperty, {
       font: PRECESSION_FONTS.CAPTION,
       fill: PrecessionColors.textColorProperty,
       lineWrap: contentWidth,
@@ -277,6 +287,27 @@ export class NutationControlPanel extends PrecessionPanel {
       fill: PrecessionColors.textColorProperty,
       lineWrap: contentWidth,
       opacity: 0.85,
+      // The warning takes this note's place, so the panel does not grow when it appears.
+      visibleProperty: model.aboveCriticalSpinProperty,
+    });
+
+    // Two columns, which keeps the panel clear of the Reset All button below it.
+    const readouts = new GridBox({
+      xSpacing: VIEW_SPACING.READOUT_COLUMN_SPACING,
+      ySpacing: VIEW_SPACING.CONTROL_PANEL_SPACING,
+      xAlign: "left",
+      columns: [
+        [
+          readoutRow("θ range", bandValueProperty, PrecessionColors.nutationBandColorProperty),
+          readoutRow("f_nut", nutationValueProperty, PrecessionColors.tipTraceColorProperty),
+          readoutRow("Ω_mean", precessionValueProperty, PrecessionColors.precessionColorProperty),
+        ],
+        [
+          readoutRow("E", energyValueProperty, PrecessionColors.textColorProperty),
+          readoutRow("ω₃ min (θ₀)", criticalValueProperty, criticalColorProperty),
+          readoutRow("p_φ", momentumValueProperty, PrecessionColors.textColorProperty),
+        ],
+      ],
     });
 
     const content = new VBox({
@@ -294,13 +325,8 @@ export class NutationControlPanel extends PrecessionPanel {
         releaseButton,
         separator,
         readoutHeader,
-        readoutRow("θ range", bandValueProperty, PrecessionColors.nutationBandColorProperty),
-        readoutRow("f_nut", nutationValueProperty, PrecessionColors.tipTraceColorProperty),
-        readoutRow("Ω_mean", precessionValueProperty, PrecessionColors.precessionColorProperty),
-        readoutRow("ω₃ min", criticalValueProperty, criticalColorProperty),
+        readouts,
         readoutRow(strings.sleepLabelStringProperty, sleepValueProperty, sleepColorProperty),
-        readoutRow("E", energyValueProperty, PrecessionColors.textColorProperty),
-        readoutRow("p_φ", momentumValueProperty, PrecessionColors.textColorProperty),
         sleepNote,
         conservedNote,
         criticalWarning,

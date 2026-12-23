@@ -183,10 +183,6 @@ export class TumbleSceneNode extends Node {
       omegaLabel.centerY = omegaTip.y + 10;
 
       // Trail of the ω tip — the polhode, traced in space.
-      this.trail.push(omegaWorld);
-      if (this.trail.length > TRAIL_SAMPLES) {
-        this.trail.shift();
-      }
       if (this.trail.length > 1) {
         const shape = new Shape();
         this.trail.forEach((point, index) => {
@@ -226,14 +222,19 @@ export class TumbleSceneNode extends Node {
       referencePlane.shape = ring;
     };
 
-    // A relaunch clears the trail; the clock going back to zero is the signal.
-    model.timer.timeProperty.link((time) => {
-      if (time === 0) {
+    // One trail point per model step. A launch puts the clock back to zero, which is the
+    // signal to start the trail again — also when it was already at zero.
+    const recordAndUpdate = (): void => {
+      if (model.timer.timeProperty.value === 0) {
         this.trail = [];
       }
-    });
-
-    Multilink.multilink([model.orientationProperty, model.omegaProperty], update);
+      this.trail.push(model.getWorldOmega().timesScalar(OMEGA_SCALE_M));
+      if (this.trail.length > TRAIL_SAMPLES) {
+        this.trail.shift();
+      }
+      update();
+    };
+    model.stateChangedEmitter.addListener(recordAndUpdate);
 
     Multilink.multilink(
       [
@@ -249,7 +250,7 @@ export class TumbleSceneNode extends Node {
       },
     );
 
-    update();
+    recordAndUpdate();
   }
 
   private palette() {

@@ -54,9 +54,14 @@ export class TorqueFreeScreenView extends ScreenView {
     const axisUtterance = new Utterance();
     const flipUtterance = new Utterance();
     const axisListener = (): void => {
-      axisUtterance.alert = model.axisStableProperty.value
-        ? a11y.responses.axisStableStringProperty
-        : a11y.responses.axisUnstableStringProperty;
+      if (model.axisStableProperty.value) {
+        axisUtterance.alert = a11y.responses.axisStableStringProperty;
+      } else {
+        // Without the launch wobble there is nothing for the instability to amplify.
+        axisUtterance.alert = model.nudgeEnabledProperty.value
+          ? a11y.responses.axisUnstableStringProperty
+          : a11y.responses.axisUnstableNoWobbleStringProperty;
+      }
       this.addAccessibleContextResponse(axisUtterance);
     };
     const flipListener = (flips: number): void => {

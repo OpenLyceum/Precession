@@ -6,7 +6,6 @@
  * the graph and the scene's nutation band tell the same story two ways.
  */
 
-import { Multilink } from "scenerystack/axon";
 import {
   ChartRectangle,
   ChartTransform,
@@ -217,7 +216,7 @@ export class NutationAngleGraphNode extends Node {
       }),
     );
 
-    Multilink.multilink([model.thetaProperty, model.nutationBandProperty], () => this.updatePlot());
+    model.stateChangedEmitter.addListener(() => this.updatePlot());
     this.updatePlot();
   }
 

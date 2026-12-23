@@ -16,6 +16,7 @@
 import {
   BooleanProperty,
   DerivedProperty,
+  Emitter,
   EnumerationProperty,
   NumberProperty,
   Property,
@@ -101,6 +102,12 @@ export class TorqueFreeModel implements TModel {
   public readonly omegaProperty = new Property<Vector3>(Vector3.ZERO);
   /** Orientation of the body relative to the world. */
   public readonly orientationProperty = new Property<Rotation>(IDENTITY_ROTATION);
+
+  /**
+   * Fires once per launch or step, after the orientation, ω and the history have all
+   * been updated, so a view drawing from it never mixes a new orientation with an old ω.
+   */
+  public readonly stateChangedEmitter = new Emitter();
 
   // ── Derived readouts ────────────────────────────────────────────────────────
 
@@ -191,17 +198,19 @@ export class TorqueFreeModel implements TModel {
       );
     }
 
-    this.omegaProperty.value = omega;
-    this.orientationProperty.value = IDENTITY_ROTATION;
     this.history = [];
     this.sampleAccumulator = 0;
     this.timer.timeProperty.value = 0;
+    this.omegaProperty.value = omega;
+    this.orientationProperty.value = IDENTITY_ROTATION;
 
     this.flipTracker.reset();
     this.flipCountProperty.value = 0;
     this.flipPeriodProperty.value = 0;
     // Seed the tracker with the launch alignment, so the very first reversal counts.
     this.flipTracker.update(0, this.getLaunchAxisAlignment());
+
+    this.stateChangedEmitter.emit();
   }
 
   public step(dt: number): void {
@@ -216,6 +225,7 @@ export class TorqueFreeModel implements TModel {
     this.timer.timeProperty.value += dt;
     const next = stepTorqueFree(this.inertia, this.getState(), dt);
     this.orientationProperty.value = next.orientation;
+    this.omegaProperty.value = next.omega;
 
     this.sampleAccumulator += dt;
     if (this.sampleAccumulator >= TUMBLE_SAMPLE_INTERVAL_S) {
@@ -231,14 +241,13 @@ export class TorqueFreeModel implements TModel {
       this.sampleAccumulator = 0;
     }
 
-    // Set ω last: the readouts derive from it and read the history.
-    this.omegaProperty.value = next.omega;
-
     if (this.flipTracker.update(this.timer.timeProperty.value, this.getLaunchAxisAlignment())) {
       const statistics = this.flipTracker.getStatistics();
       this.flipCountProperty.value = statistics.count;
       this.flipPeriodProperty.value = statistics.meanInterval;
     }
+
+    this.stateChangedEmitter.emit();
   }
 
   public reset(): void {
@@ -258,6 +267,7 @@ export class TorqueFreeModel implements TModel {
     this.nudgeEnabledProperty.dispose();
     this.flipCountProperty.dispose();
     this.flipPeriodProperty.dispose();
+    this.stateChangedEmitter.dispose();
     this.omegaProperty.dispose();
     this.orientationProperty.dispose();
     this.energyProperty.dispose();

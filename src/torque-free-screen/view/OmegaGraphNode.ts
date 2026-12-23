@@ -11,7 +11,7 @@
  * where the block looks like it is spinning normally.
  */
 
-import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
+import type { TReadOnlyProperty } from "scenerystack/axon";
 import { ChartRectangle, ChartTransform, GridLineSet, LinePlot, TickLabelSet, TickMarkSet } from "scenerystack/bamboo";
 import { Bounds2, Range, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
@@ -175,18 +175,13 @@ export class OmegaGraphNode extends Node {
       }),
     );
 
-    Multilink.multilink([model.omegaProperty], () => this.updatePlot());
+    model.stateChangedEmitter.addListener(() => this.updatePlot());
     this.updatePlot();
   }
 
   private updatePlot(): void {
+    // Empty right after a launch, when the axes still have to go back to their start.
     const history = this.model.getHistory();
-    if (history.length === 0) {
-      for (const plot of this.plots) {
-        plot.setDataSet([]);
-      }
-      return;
-    }
 
     const latest = history[history.length - 1]?.t ?? 0;
     const minTime = Math.max(0, latest - TUMBLE_GRAPH_WINDOW_S);
@@ -196,7 +191,10 @@ export class OmegaGraphNode extends Node {
 
     // A fixed symmetric y range: the whole point is that ω₂ crosses zero and changes
     // sign, so an autoscaling axis that hid the zero line would undercut the reading.
-    const peak = Math.max(...history.map((s) => Math.max(Math.abs(s.x), Math.abs(s.y), Math.abs(s.z))), 1);
+    const peak = Math.max(
+      ...[...history, this.model.omegaProperty.value].map((s) => Math.max(Math.abs(s.x), Math.abs(s.y), Math.abs(s.z))),
+      1,
+    );
     const yRange = new Range(-peak * 1.15, peak * 1.15);
     this.chartTransform.setModelYRange(yRange);
 

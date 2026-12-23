@@ -75,5 +75,7 @@ a child wrapper, and a per-screen `*KeyboardHelpContent` combining slider, playb
   `tests/BambooChartUtils.test.ts` and `tests/TimeModel.test.ts`.
 - Screen-model and disposal suites: `tests/SteadyPrecessionModel.test.ts`,
   `tests/NutationModel.test.ts`, `tests/TorqueFreeModel.test.ts` and `tests/memory-leak.test.ts`.
+- `tests/views.test.ts`: the from-above inset direction, scenes and graphs following a release made
+  while paused, and the Nutation panel height with the below-critical warning shown.
 - `tests/preferences.test.ts`: query-parameter defaults, the launch presets surviving Reset All,
   and the `showVectors` preference hiding and showing the arrows on both 3-D scenes.

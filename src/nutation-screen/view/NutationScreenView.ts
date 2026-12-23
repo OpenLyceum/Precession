@@ -62,8 +62,17 @@ export class NutationScreenView extends ScreenView {
       this.addAccessibleContextResponse(releaseModeUtterance);
     };
     model.releaseModeProperty.lazyLink(releaseModeListener);
+    const stopUtterance = new Utterance();
+    const stopListener = (hasHitStop: boolean): void => {
+      if (hasHitStop) {
+        stopUtterance.alert = a11y.responses.stopContactStringProperty;
+        this.addAccessibleContextResponse(stopUtterance);
+      }
+    };
+    model.hasHitStopProperty.lazyLink(stopListener);
     this.disposeEmitter.addListener(() => {
       model.releaseModeProperty.unlink(releaseModeListener);
+      model.hasHitStopProperty.unlink(stopListener);
     });
 
     // The combo-box list must sit above every other node in the view.
@@ -134,6 +143,9 @@ export class NutationScreenView extends ScreenView {
       right: this.layoutBounds.maxX - SCREEN_VIEW_MARGIN,
       bottom: this.layoutBounds.maxY - SCREEN_VIEW_MARGIN,
     });
+
+    // Fits in every locale we ship; this is the guard for a longer translation.
+    controlPanel.maxHeight = resetAllButton.top - VIEW_SPACING.SCREEN_COLUMN_SPACING - controlPanel.top;
 
     this.addChild(playColumn);
     this.addChild(controlPanel);

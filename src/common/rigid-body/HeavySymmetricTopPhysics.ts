@@ -40,8 +40,21 @@
  *
  *   Q_θ = −c θ̇        Q_φ = −c φ̇ sin²θ
  *
- * plus a separate spin friction Q_ψ = −c_s ω₃ at the pivot contact. With both
- * coefficients zero the integrator conserves E, p_φ, and p_ψ.
+ * The spin friction is a separate torque −c_s ω₃ directed along the symmetry axis.
+ * That axis is tilted by θ from the vertical, so the torque has a component along both
+ * generalized axes:
+ *
+ *   Q_ψ = −c_s ω₃     Q_φ = −c_s ω₃ cos θ   (added to the drag term above)
+ *
+ * The vertical part matters. In ṗ_φ it exactly cancels the I₃ ω̇₃ cos θ term, so losing
+ * spin does not by itself change φ̇. Leaving it out would hand the lost spin momentum
+ * back to the precession and make a fast top climb. Together the losses are
+ *
+ *   dE/dt = −c (θ̇² + φ̇² sin²θ) − c_s ω₃² ≤ 0
+ *
+ * With both coefficients zero the integrator conserves E, p_φ, and p_ψ, until the axle
+ * meets the mechanical stop: that contact is inelastic and removes energy, but it exerts
+ * no torque about the vertical or the symmetry axis, so p_φ and p_ψ survive it.
  */
 
 export type HeavyTopParameters = {
@@ -61,7 +74,7 @@ export type HeavyTopParameters = {
   readonly spinDrag: number;
   /**
    * Largest tilt the axle can reach before it comes to rest against its mount (rad).
-   * Contact is inelastic: θ stops there while φ and ψ keep evolving. Defaults to the
+   * Contact is inelastic: θ stops there, losing energy but no p_φ. Defaults to the
    * numerical limit just short of θ = π, i.e. no mechanical stop.
    */
   readonly maxTilt?: number;
@@ -126,6 +139,12 @@ const MAX_INTERNAL_STEP_S = 5e-4;
 const MAX_SUBSTEPS = 400;
 
 const TURNING_POINT_ITERATIONS = 60;
+
+/** The AGM converges quadratically, so this reaches double precision for any input. */
+const AGM_ITERATIONS = 12;
+
+/** Slack in cos θ when asking whether a turning point lies beyond the mechanical stop. */
+const STOP_TOLERANCE = 1e-4;
 
 const TWO_PI = 2 * Math.PI;
 
@@ -233,14 +252,6 @@ export function slowPrecessionRate(parameters: HeavyTopParameters, spin: number,
 }
 
 /**
- * Nutation angular frequency of a fast top, ω_nut ≈ I₃ ω₃ / I₁ (rad/s).
- * Exact in the limit where the spin dominates the gravitational torque.
- */
-export function nutationFrequency(parameters: HeavyTopParameters, spin: number): number {
-  return Math.abs((parameters.spinInertia * spin) / parameters.transverseInertia);
-}
-
-/**
  * Whether a top spinning upright would "sleep" (θ = 0 is stable), which requires
  * I₃²ω₃² > 4 I₁ M g l.
  */
@@ -248,6 +259,15 @@ export function isSleepingTopStable(parameters: HeavyTopParameters, spin: number
   const pSpin = parameters.spinInertia * spin;
   return pSpin * pSpin > 4 * parameters.transverseInertia * gravityTorqueCoefficient(parameters);
 }
+
+type TurningPointCubic = {
+  /** f(u) = u̇². */
+  readonly f: (u: number) => number;
+  /** Leading coefficient β = 2Mgl/I₁ of the cubic. */
+  readonly beta: number;
+  /** Sum of the cubic's three roots, (α + a²)/β. */
+  readonly rootSum: number;
+};
 
 /**
  * The turning-point equation in u = cos θ. With a = p_ψ/I₁, b = p_φ/I₁,
@@ -258,7 +278,7 @@ export function isSleepingTopStable(parameters: HeavyTopParameters, spin: number
  * f is a cubic that is non-negative exactly on the interval of u the motion
  * visits, and f(±1) = −(b ∓ a)² ≤ 0.
  */
-function turningPointFunction(parameters: HeavyTopParameters, state: HeavyTopState): (u: number) => number {
+function turningPointCubic(parameters: HeavyTopParameters, state: HeavyTopState): TurningPointCubic {
   const inertia = parameters.transverseInertia;
   const pSpin = spinAngularMomentum(parameters, state);
   const pVertical = verticalAngularMomentum(parameters, state);
@@ -269,9 +289,13 @@ function turningPointFunction(parameters: HeavyTopParameters, state: HeavyTopSta
   const alpha = (2 * reducedEnergy) / inertia;
   const beta = (2 * gravityTorqueCoefficient(parameters)) / inertia;
 
-  return (u: number): number => {
-    const linear = b - a * u;
-    return (1 - u * u) * (alpha - beta * u) - linear * linear;
+  return {
+    f: (u: number): number => {
+      const linear = b - a * u;
+      return (1 - u * u) * (alpha - beta * u) - linear * linear;
+    },
+    beta,
+    rootSum: (alpha + a * a) / beta,
   };
 }
 
@@ -310,22 +334,64 @@ function findInteriorPoint(f: (u: number) => number, u: number): number | null {
   return null;
 }
 
+/** The interval of u = cos θ the motion covers, ignoring the mechanical stop. */
+function turningPointRoots(f: (u: number) => number, u: number): { lower: number; upper: number } {
+  const interior = findInteriorPoint(f, u);
+  if (interior === null) {
+    return { lower: u, upper: u };
+  }
+  return {
+    lower: f(-1) >= 0 ? -1 : bisectRoot(f, interior, -1),
+    upper: f(1) >= 0 ? 1 : bisectRoot(f, interior, 1),
+  };
+}
+
+/** Arithmetic–geometric mean, which evaluates the complete elliptic integral below. */
+function arithmeticGeometricMean(first: number, second: number): number {
+  let a = first;
+  let b = second;
+  for (let i = 0; i < AGM_ITERATIONS; i++) {
+    const mean = 0.5 * (a + b);
+    b = Math.sqrt(a * b);
+    a = mean;
+  }
+  return a;
+}
+
+/**
+ * Nutation angular frequency (rad/s): 2π over the time θ takes to go from one maximum
+ * to the next, exact at any spin rather than only in the fast-top limit I₃ω₃/I₁.
+ *
+ * With roots u₁ ≤ u₂ ≤ u₃ of the turning-point cubic, u̇² = β(u − u₁)(u₂ − u)(u₃ − u),
+ * so the period 2∫du/u̇ between u₁ and u₂ is a complete elliptic integral, and
+ *
+ *   ω_nut = √β · AGM(√(u₃ − u₁), √(u₃ − u₂)).
+ *
+ * For a steadily precessing top (u₁ = u₂) this is the frequency of a small wobble.
+ * Returns 0 when the lower turning point lies beyond the mechanical stop: the axle hits
+ * the stop first, so there is no repeating cycle to time.
+ */
+export function nutationFrequency(parameters: HeavyTopParameters, state: HeavyTopState): number {
+  const { f, beta, rootSum } = turningPointCubic(parameters, state);
+  const { lower, upper } = turningPointRoots(f, Math.cos(state.theta));
+  if (lower < Math.cos(maximumTilt(parameters)) - STOP_TOLERANCE) {
+    return 0;
+  }
+  const third = rootSum - lower - upper;
+  return (
+    Math.sqrt(beta) *
+    arithmeticGeometricMean(Math.sqrt(Math.max(0, third - lower)), Math.sqrt(Math.max(0, third - upper)))
+  );
+}
+
 /**
  * The band [θ_min, θ_max] the symmetry axis oscillates between, from the current
  * energy and momenta. With friction enabled the invariants drift, so this is the
  * band the top would settle into if friction were switched off right now.
  */
 export function nutationTurningPoints(parameters: HeavyTopParameters, state: HeavyTopState): NutationBand {
-  const f = turningPointFunction(parameters, state);
-  const u = Math.cos(state.theta);
-
-  const interior = findInteriorPoint(f, u);
-  if (interior === null) {
-    return { thetaMin: state.theta, thetaMax: state.theta };
-  }
-
-  const upper = f(1) >= 0 ? 1 : bisectRoot(f, interior, 1);
-  const lower = f(-1) >= 0 ? -1 : bisectRoot(f, interior, -1);
+  const { f } = turningPointCubic(parameters, state);
+  const { lower, upper } = turningPointRoots(f, Math.cos(state.theta));
 
   // The mechanical stop can cut the band short of its analytic turning point.
   return {
@@ -364,11 +430,11 @@ function heavyTopDerivatives(parameters: HeavyTopParameters, state: HeavyTopStat
       parameters.tipDrag * state.thetaDot) /
     inertia1;
 
-  // Differentiating p_φ = I₁ φ̇ sin²θ + I₃ ω₃ cos θ and setting ṗ_φ = −c φ̇ sin²θ.
+  // Differentiating p_φ = I₁ φ̇ sin²θ + I₃ ω₃ cos θ and setting
+  // ṗ_φ = −c φ̇ sin²θ − c_s ω₃ cos θ. The spin-friction term cancels I₃ ω̇₃ cos θ.
   const phiAcceleration =
     (-parameters.tipDrag * state.phiDot * sinSquared -
-      2 * inertia1 * state.phiDot * state.thetaDot * sinTheta * cosTheta -
-      inertia3 * spinAcceleration * cosTheta +
+      2 * inertia1 * state.phiDot * state.thetaDot * sinTheta * cosTheta +
       inertia3 * state.spin * state.thetaDot * sinTheta) /
     (inertia1 * sinSquared);
 
@@ -419,26 +485,37 @@ function maximumTilt(parameters: HeavyTopParameters): number {
  * Enforce the tilt limits: the mechanical stop at the top of the range, and the
  * coordinate singularity at θ = 0 where the Euler angles break down.
  */
-function applyTiltLimits(state: HeavyTopState, maxTheta: number): HeavyTopState {
+function applyTiltLimits(parameters: HeavyTopParameters, state: HeavyTopState, maxTheta: number): HeavyTopState {
   if (state.theta >= MIN_THETA && state.theta <= maxTheta) {
     return state;
   }
   if (state.theta > maxTheta) {
     // Inelastic contact: the axle stops falling but is free to rise off the stop again.
-    return { ...state, theta: maxTheta, thetaDot: Math.min(0, state.thetaDot) };
+    // The stop exerts no torque about the vertical, so moving θ back must not change p_φ.
+    const sinMax = Math.sin(maxTheta);
+    const phiDot =
+      (verticalAngularMomentum(parameters, state) - spinAngularMomentum(parameters, state) * Math.cos(maxTheta)) /
+      (parameters.transverseInertia * sinMax * sinMax);
+    return { ...state, theta: maxTheta, thetaDot: Math.min(0, state.thetaDot), phiDot };
   }
   // Reflect θ̇ so the axis turns around at the pole rather than sticking to it.
   return { ...state, theta: MIN_THETA, thetaDot: -state.thetaDot };
 }
+
+export type HeavyTopStep = {
+  readonly state: HeavyTopState;
+  /** Whether the axle touched the mechanical stop during the step, however briefly. */
+  readonly hitStop: boolean;
+};
 
 /**
  * Advance the top by dt using RK4 with internal substeps small enough to resolve
  * the nutation. ψ is wrapped to [0, 2π) each step; φ is left unwrapped so its
  * slope is the mean precession rate.
  */
-export function stepHeavyTop(parameters: HeavyTopParameters, state: HeavyTopState, dt: number): HeavyTopState {
+export function stepHeavyTop(parameters: HeavyTopParameters, state: HeavyTopState, dt: number): HeavyTopStep {
   if (dt <= 0) {
-    return state;
+    return { state, hitStop: false };
   }
 
   const substeps = Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil(dt / MAX_INTERNAL_STEP_S)));
@@ -446,12 +523,15 @@ export function stepHeavyTop(parameters: HeavyTopParameters, state: HeavyTopStat
 
   const maxTheta = maximumTilt(parameters);
   let current = state;
+  let hitStop = false;
   for (let i = 0; i < substeps; i++) {
-    current = applyTiltLimits(rungeKutta4(parameters, current, h), maxTheta);
+    const next = rungeKutta4(parameters, current, h);
+    hitStop ||= next.theta > maxTheta;
+    current = applyTiltLimits(parameters, next, maxTheta);
   }
 
   const psi = current.psi % TWO_PI;
-  return { ...current, psi: psi < 0 ? psi + TWO_PI : psi };
+  return { state: { ...current, psi: psi < 0 ? psi + TWO_PI : psi }, hitStop };
 }
 
 /**

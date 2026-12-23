@@ -61,7 +61,7 @@ function simulate(
   let state = initial;
   const frames = Math.round(duration / dt);
   for (let i = 0; i < frames; i++) {
-    state = stepHeavyTop(parameters, state, dt);
+    state = stepHeavyTop(parameters, state, dt).state;
     states.push(state);
   }
   return states;
@@ -236,12 +236,11 @@ describe("HeavySymmetricTopPhysics", () => {
       }
     });
 
-    it("nutates at I₃ω₃/I₁ in the fast-top limit", () => {
+    it.each([DEFAULT_NUTATION_SPIN_RAD_S, 12, 120])("nutates at the reported frequency at %d rad/s", (spin) => {
       const parameters = baseParameters();
-      const spin = 120;
       const initial = release("cusp", parameters, spin);
       const dt = 1 / 2000;
-      const states = simulate(parameters, initial, 2, dt);
+      const states = simulate(parameters, initial, 5, dt);
 
       // Time between successive cusps (θ̇ crossing zero from below) is the nutation period.
       const cuspTimes: number[] = [];
@@ -257,8 +256,20 @@ describe("HeavySymmetricTopPhysics", () => {
       const first = cuspTimes[0] ?? 0;
       const last = cuspTimes[cuspTimes.length - 1] ?? 0;
       const measuredPeriod = (last - first) / (cuspTimes.length - 1);
-      const predictedPeriod = (2 * Math.PI) / nutationFrequency(parameters, spin);
-      expect(measuredPeriod / predictedPeriod).toBeCloseTo(1, 1);
+      const predictedPeriod = (2 * Math.PI) / nutationFrequency(parameters, initial);
+      expect(measuredPeriod / predictedPeriod).toBeCloseTo(1, 2);
+    });
+
+    it("approaches I₃ω₃/I₁ in the fast-top limit", () => {
+      const parameters = baseParameters();
+      const fastTopLimit = (parameters.spinInertia * 120) / parameters.transverseInertia;
+      expect(nutationFrequency(parameters, release("cusp", parameters, 120)) / fastTopLimit).toBeCloseTo(1, 2);
+    });
+
+    it("reports no nutation frequency when the axle hits the stop first", () => {
+      const parameters = baseParameters({ maxTilt: Math.PI / 2 });
+      expect(nutationFrequency(parameters, release("cusp", parameters, 2))).toBe(0);
+      expect(nutationFrequency(parameters, release("cusp", parameters))).toBeGreaterThan(0);
     });
 
     it("nutates further when the spin is lower", () => {
@@ -270,6 +281,27 @@ describe("HeavySymmetricTopPhysics", () => {
   });
 
   describe("friction", () => {
+    it.each([
+      [DEFAULT_NUTATION_SPIN_RAD_S, "cusp"],
+      [12, "steady"],
+      [20, "cusp"],
+      [20, "steady"],
+    ] as const)("never adds energy or raises the axis at %d rad/s (%s)", (spin, mode) => {
+      const parameters = baseParameters({
+        tipDrag: NUTATION_TIP_DRAG_N_M_S,
+        spinDrag: NUTATION_SPIN_DRAG_N_M_S,
+        maxTilt: Math.PI / 2,
+      });
+      const initial = release(mode, parameters, spin);
+      let previousEnergy = totalEnergy(parameters, initial);
+      for (const state of simulate(parameters, initial, 60)) {
+        const energy = totalEnergy(parameters, state);
+        expect(energy).toBeLessThanOrEqual(previousEnergy + 1e-9);
+        expect(state.theta).toBeGreaterThan(DEFAULT_NUTATION_TILT_RAD - 1e-3);
+        previousEnergy = energy;
+      }
+    });
+
     it("damps the nutation band down toward steady precession", () => {
       const parameters = baseParameters({
         tipDrag: NUTATION_TIP_DRAG_N_M_S,
@@ -325,6 +357,32 @@ describe("HeavySymmetricTopPhysics", () => {
       expect(final.theta).toBeCloseTo(Math.PI / 2, 6);
     });
 
+    it.each([
+      [3, 3],
+      [2, 45],
+      [7, 80],
+    ])("loses energy but no vertical momentum in contact (%d rad/s from %d°)", (spin, tiltDegrees) => {
+      const parameters = baseParameters({ maxTilt: Math.PI / 2 });
+      let state = createReleaseState(parameters, spin, (tiltDegrees * Math.PI) / 180, "cusp");
+      const initialEnergy = totalEnergy(parameters, state);
+      const initialMomentum = verticalAngularMomentum(parameters, state);
+      let contacts = 0;
+      for (let i = 0; i < 20 * 60; i++) {
+        const before = totalEnergy(parameters, state);
+        const step = stepHeavyTop(parameters, state, 1 / 60);
+        state = step.state;
+        if (step.hitStop) {
+          contacts++;
+          expect(totalEnergy(parameters, state)).toBeLessThanOrEqual(before + 1e-9);
+        } else {
+          expect(totalEnergy(parameters, state)).toBeCloseTo(before, 6);
+        }
+        expect(verticalAngularMomentum(parameters, state)).toBeCloseTo(initialMomentum, 5);
+      }
+      expect(contacts).toBeGreaterThan(0);
+      expect(totalEnergy(parameters, state)).toBeLessThan(initialEnergy - 0.1);
+    });
+
     it("reports a band that stops at the mount", () => {
       const parameters = baseParameters({ maxTilt: Math.PI / 3 });
       const band = nutationTurningPoints(parameters, release("cusp", parameters, 4));
@@ -358,8 +416,8 @@ describe("HeavySymmetricTopPhysics", () => {
     it("returns the same state for a non-positive timestep", () => {
       const parameters = baseParameters();
       const initial = release("cusp");
-      expect(stepHeavyTop(parameters, initial, 0)).toBe(initial);
-      expect(stepHeavyTop(parameters, initial, -0.1)).toBe(initial);
+      expect(stepHeavyTop(parameters, initial, 0).state).toBe(initial);
+      expect(stepHeavyTop(parameters, initial, -0.1).state).toBe(initial);
     });
 
     it("agrees with itself across timestep sizes", () => {

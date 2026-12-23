@@ -193,7 +193,7 @@ export class TopSceneNode extends Node {
       traceNear.shape = near;
     };
 
-    Multilink.multilink([model.thetaProperty, model.phiProperty], update);
+    model.stateChangedEmitter.addListener(update);
 
     // The wheel's shading is baked from palette values, so redraw on theme change.
     Multilink.multilink(

@@ -156,8 +156,19 @@ export class TorqueFreeControlPanel extends PrecessionPanel {
     // against the ω₂ sign changes on the graph.
     const flipCountValueProperty = new DerivedProperty([model.flipCountProperty], (count) => `${count}`);
     const flipPeriodValueProperty = new DerivedProperty(
-      [model.flipPeriodProperty, strings.noFlipsYetStringProperty],
-      (period, noneYet) => (period > 0 ? `${toFixed(period, 2)} s` : noneYet),
+      [
+        model.flipPeriodProperty,
+        model.flipCountProperty,
+        strings.noFlipsYetStringProperty,
+        strings.oneFlipSoFarStringProperty,
+      ],
+      (period, count, noneYet, oneSoFar) => {
+        if (period > 0) {
+          return `${toFixed(period, 2)} s`;
+        }
+        // Timing a period takes two flips, so a single one is reported as just that.
+        return count > 0 ? oneSoFar : noneYet;
+      },
     );
 
     // RichText, not Text: a long sentence given only a maxWidth is scaled down to fit

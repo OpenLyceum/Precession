@@ -27,7 +27,7 @@ All model quantities are SI (lecture-hall gyroscope apparatus). Ranges are enfor
 |---|---|---|---|---|
 | Spin rate (displayed) | \(f\) | Hz | 3 – 20 | 8 |
 | Spin rate (internal) | \(\omega\) | rad/s | \(6\pi\) – \(40\pi\) | \(16\pi\) |
-| Arm counterweight mass | \(m\) | kg | 0.10 – 1.00 | 0.40 |
+| Added weight | \(m\) | kg | 0.10 – 1.00 | 0.40 |
 | Pivot-to-mass distance | \(L\) | m | 0.45 – 0.78 | 0.58 |
 | Axle tilt from vertical | \(\theta\) | deg (rad internal) | 25° – 75° | 45° (\(\pi/4\)) |
 | Disk mass | \(M_d\) | kg | fixed | 3.0 |
@@ -44,7 +44,7 @@ All model quantities are SI (lecture-hall gyroscope apparatus). Ranges are enfor
 d_{\mathrm{cm}} = \frac{M_d a_d + m L}{M_d + m}
 \]
 
-When **Pivot at center of mass** is enabled, \(d_{\mathrm{cm}} = 0\).
+When **Pivot at center of mass** is enabled, \(d_{\mathrm{cm}} = 0\): the scene slides the wheel, rod and added weight along the axle until their balance point sits on the pivot, and the added-weight controls are disabled because they no longer affect the motion.
 
 **Gravitational torque** magnitude about the pivot:
 
@@ -58,7 +58,7 @@ When **Pivot at center of mass** is enabled, \(d_{\mathrm{cm}} = 0\).
 L = I_{\mathrm{spin}}\,\omega, \qquad I_{\mathrm{spin}} = I_d = \frac{1}{2} M_d R^2
 \]
 
-The counterweight sits *on* the symmetry axis, so its distance from the spin axis is zero and it contributes nothing to \(I_{\mathrm{spin}}\) (sliding it outward changes torque, not spin inertia).
+The added weight sits *on* the symmetry axis, so its distance from the spin axis is zero and it contributes nothing to \(I_{\mathrm{spin}}\) (sliding it outward changes torque, not spin inertia).
 
 **Steady precession rate** (nutation neglected):
 
@@ -83,7 +83,9 @@ Full heavy-symmetric-top Lagrangian in \(z\)-\(x\)-\(z\) Euler angles \((\theta,
 integrated with RK4 at a fixed 0.5 ms internal substep. Apparatus (`src/PrecessionConstants.ts`): demonstration rim wheel \(M = 3.0\text{ kg}\), \(R = 0.33\text{ m}\), \(l = 0.14\text{ m}\), \(I_3 = MR^2\), \(I_1 = \frac{1}{2}MR^2 + Ml^2\).
 
 - **Controls:** body spin \(\omega_3 \in [2, 20]\text{ rad/s}\) (default 7), release tilt \(\theta_0 \in [3^\circ, 80^\circ]\) (default 45°), release mode (`cusp`: \(\dot\phi(0)=0\); `loop`: \(-\Omega_{\mathrm{slow}}\); `smooth`: \(\frac{1}{2}\Omega_{\mathrm{slow}}\); `steady`: \(\Omega_{\mathrm{slow}}\)), optional viscous friction (`tipDrag`, `spinDrag`), and normal/slow speed (0.25×).
-- **Invariants and regimes:** without friction, \(E\), \(p_\phi\), and \(p_\psi = I_3\omega_3\) are conserved. Turning points \([\theta_{\min}, \theta_{\max}]\) come from bisecting the nutation cubic. Steady precession exists above the critical spin where \(I_3^2\omega_3^2 \ge 4 I_1 M g l \cos\theta\); upright *sleeping* stability requires \(I_3^2\omega_3^2 > 4 I_1 M g l\) (testable by lowering \(\theta_0\) to 3°). An inelastic mechanical stop sits at \(\theta_{\max} = 90^\circ\).
+- **Invariants and regimes:** without friction, \(E\), \(p_\phi\), and \(p_\psi = I_3\omega_3\) are conserved, except that contact with the stop removes energy (but not \(p_\phi\)). Turning points \([\theta_{\min}, \theta_{\max}]\) come from bisecting the nutation cubic. Steady precession exists above the critical spin where \(I_3^2\omega_3^2 \ge 4 I_1 M g l \cos\theta\); upright *sleeping* stability requires \(I_3^2\omega_3^2 > 4 I_1 M g l\) (testable by lowering \(\theta_0\) to 3°). An inelastic mechanical stop sits at \(\theta_{\max} = 90^\circ\). The panel's critical spin and its warning refer to the release tilt \(\theta_0\).
+- **Nutation frequency:** the \(f_{\mathrm{nut}}\) readout is the exact frequency of the current motion, from the turning-point integral, so it matches the period read off the \(\theta(t)\) graph. The textbook fast-top limit \(I_3\omega_3/(2\pi I_1)\) is 24% higher at the default settings. No value is shown when the axle hits its stop, because the motion then does not repeat.
+- **Friction:** drag on the center of mass gives \(Q_\theta = -c\dot\theta\) and \(-c\dot\phi\sin^2\theta\) in \(Q_\phi\). Spin friction is a torque \(-c_s\omega_3\) along the symmetry axis, so \(Q_\psi = -c_s\omega_3\) and it adds \(-c_s\omega_3\cos\theta\) to \(Q_\phi\). Energy then only decreases, and the axis sinks as the top spins down.
 
 ## Screen 3 — Torque-Free Tumbling (`TorqueFreePhysics.ts`)
 
@@ -100,7 +102,7 @@ coupled to a unit quaternion carrying body orientation into world coordinates, i
 
 ## Simplifications and assumptions
 
-- **Steady Precession** enforces idealized fast-top kinematics (\(\theta\) fixed at the slider value, thin-disk spin inertia \(I_d = \frac{1}{2}M_d R^2\) with massless axle and point-axis counterweight), warning once \(\Omega/\omega > 0.08\) that a physical top would nutate.
+- **Steady Precession** enforces idealized fast-top kinematics (\(\theta\) fixed at the slider value, thin-disk spin inertia \(I_d = \frac{1}{2}M_d R^2\) with massless axle and point-axis added weight), warning once \(\Omega/\omega > 0.08\) that a physical top would nutate.
 - **Nutation** integrates with fixed-step RK4 (`0.5 ms` substep), models pivot losses as simple linear viscous drags (`tipDrag`, `spinDrag`), and places an inelastic mechanical stop at \(\theta_{\max} = 90^\circ\) rather than modelling table bounce or rolling pivot slip.
 - **Torque-Free Tumbling** treats the block as perfectly rigid in vacuum with no internal energy dissipation; the unit quaternion is renormalized each `1 ms` RK4 substep.
 - **Visual spin rate cap:** wheel spoke rotation is rate-capped (`SpinPhase`) above `MAX_LEGIBLE_SPIN_RAD_S` with motion blur so high spin frequencies do not strobe at `60 fps`.
