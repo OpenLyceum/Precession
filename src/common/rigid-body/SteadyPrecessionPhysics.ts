@@ -59,11 +59,11 @@ function totalMass(parameters: SteadyPrecessionParameters): number {
   return parameters.diskMass + parameters.armMass;
 }
 
-/** @internal Exported for unit tests; not part of the application API. */
-export function centerOfMassDistance(parameters: SteadyPrecessionParameters): number {
-  if (parameters.pivotAtCenterOfMass) {
-    return 0;
-  }
+/**
+ * Where the center of mass sits on the rod, measured from the end the pivot normally
+ * holds (m). Moving the pivot to the center of mass slides the rod by this much.
+ */
+export function balancePointDistance(parameters: SteadyPrecessionParameters): number {
   const mass = totalMass(parameters);
   if (mass <= 0) {
     return 0;
@@ -72,6 +72,11 @@ export function centerOfMassDistance(parameters: SteadyPrecessionParameters): nu
     (parameters.diskMass * parameters.diskPositionFromPivot + parameters.armMass * parameters.pivotToMassDistance) /
     mass
   );
+}
+
+/** @internal Exported for unit tests; not part of the application API. */
+export function centerOfMassDistance(parameters: SteadyPrecessionParameters): number {
+  return parameters.pivotAtCenterOfMass ? 0 : balancePointDistance(parameters);
 }
 
 /**

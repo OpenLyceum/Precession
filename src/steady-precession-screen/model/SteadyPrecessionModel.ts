@@ -10,6 +10,7 @@ import type { TModel } from "scenerystack/joist";
 import { TimeSpeed } from "scenerystack/scenery-phet";
 import { PrecessionDataSeries } from "../../common/rigid-body/PrecessionDataSeries.js";
 import {
+  balancePointDistance,
   GYROSCOPIC_RATIO_LIMIT,
   gyroscopicRatio,
   predictedPrecessionRate,
@@ -132,6 +133,14 @@ export class SteadyPrecessionModel implements TModel {
     };
   }
 
+  /**
+   * How far the rod has been slid through the pivot (m): 0 in normal use, and the
+   * distance to the center of mass when the pivot holds the assembly there.
+   */
+  public getRodOffset(): number {
+    return this.pivotAtCenterOfMassProperty.value ? balancePointDistance(this.getParameters()) : 0;
+  }
+
   public getVectors() {
     return steadyPrecessionVectors(this.getParameters());
   }
@@ -181,6 +190,8 @@ export class SteadyPrecessionModel implements TModel {
   }
 
   public reset(): void {
+    // First, so that views notified below never redraw the old series.
+    this.dataSeries.clear();
     this.timer.reset();
     this.timeSpeedProperty.reset();
     this.spinRateProperty.reset();
@@ -191,7 +202,6 @@ export class SteadyPrecessionModel implements TModel {
     this.precessionAngleProperty.reset();
     this.spinAngleProperty.reset();
     this.actualSpinRateProperty.reset();
-    this.dataSeries.clear();
     this.measuredPrecessionRateProperty.value = 0;
     this.sampleAccumulator = 0;
   }

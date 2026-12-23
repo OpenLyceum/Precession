@@ -4,6 +4,8 @@
  * Shared helpers for Bamboo chart nodes in this simulation.
  */
 
+import { Range } from "scenerystack/dot";
+
 /**
  * Choose a readable tick spacing for a given axis span (~5 ticks).
  */
@@ -34,6 +36,19 @@ export function calculateTickSpacing(rangeLength: number): number {
   }
 
   return Math.max(spacing, rangeLength / 20);
+}
+
+/**
+ * Padded y range covering only the samples at x ≥ minX, so a quantity that grows without
+ * bound keeps its slope on a rolling plot instead of being squeezed against zero.
+ * A flat trace still gets at least `minSpan`, opened upward from its lowest sample.
+ */
+export function visibleYRange(points: ReadonlyArray<{ x: number; y: number }>, minX: number, minSpan: number): Range {
+  const visible = points.filter((point) => point.x >= minX).map((point) => point.y);
+  const lowest = visible.length > 0 ? Math.min(...visible) : 0;
+  const highest = Math.max(...visible, lowest + minSpan);
+  const padding = Math.max(0.15 * minSpan, 0.08 * (highest - lowest));
+  return new Range(lowest - padding, highest + padding);
 }
 
 /**

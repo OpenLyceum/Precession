@@ -19,7 +19,7 @@ import { Bounds2, Range, toFixed, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Orientation } from "scenerystack/phet-core";
 import { HBox, Node, Rectangle, Text } from "scenerystack/scenery";
-import { calculateTickSpacing, tickDecimalsFor } from "../../common/view/BambooChartUtils.js";
+import { calculateTickSpacing, tickDecimalsFor, visibleYRange } from "../../common/view/BambooChartUtils.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PrecessionColors from "../../PrecessionColors.js";
 import { PRECESSION_FONTS, PRECESSION_GRAPH_HEIGHT, VIEW_SPACING } from "../../PrecessionConstants.js";
@@ -30,6 +30,8 @@ const CHART_HEIGHT = PRECESSION_GRAPH_HEIGHT;
 const Y_AXIS_GUTTER = 52;
 const X_AXIS_GUTTER = 34;
 const TIME_WINDOW_S = 10;
+/** Smallest φ span the y axis shows, so a gyroscope that is not precessing draws a flat line. */
+const MIN_ANGLE_SPAN_RAD = 1;
 
 const TICK_EXTENT = 6;
 
@@ -229,11 +231,7 @@ export class PrecessionAngleGraphNode extends Node {
     const xRange = new Range(minTime, maxTime);
     this.chartTransform.setModelXRange(xRange);
 
-    const visibleAngles = points.filter((p) => p.x >= minTime).map((p) => p.y);
-    const minAngle = Math.min(...visibleAngles, 0);
-    const maxAngle = Math.max(...visibleAngles, 1);
-    const padding = Math.max(0.15, 0.08 * (maxAngle - minAngle));
-    const yRange = new Range(minAngle - padding, maxAngle + padding);
+    const yRange = visibleYRange(points, minTime, MIN_ANGLE_SPAN_RAD);
     this.chartTransform.setModelYRange(yRange);
 
     const xSpacing = calculateTickSpacing(xRange.getLength());

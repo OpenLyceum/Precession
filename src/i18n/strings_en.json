@@ -7,7 +7,7 @@
   },
   "steadyPrecession": {
     "spinRate": "Spin rate (Hz)",
-    "armMass": "Counterweight (kg)",
+    "armMass": "Added weight (kg)",
     "pivotDistance": "Pivot to weight (m)",
     "tiltAngle": "Axle tilt θ (°)",
     "pivotAtCom": "Pivot at center of mass",
@@ -48,8 +48,9 @@
     "friction": "Friction (top spins down)",
     "releaseAgain": "Release again",
     "readoutsTitle": "Measurements",
-    "conservedNote": "E and p_φ hold fixed while friction is off.",
-    "belowCritical": "Spin is below the critical value — no steady precession exists at this tilt, so the top must nutate.",
+    "conservedNote": "While friction is off, p_φ holds fixed, and so does E until the axle hits its stop.",
+    "stopContactNote": "The axle hit its stop. That contact is inelastic, so it took away some of E.",
+    "belowCritical": "Spin is below the critical value — no steady precession exists at the release tilt θ₀, so the top must nutate.",
     "insight": "Real tops are released, not handed the answer: the axis dips, picks up precession, and rises again.",
     "sleepLabel": "If stood upright",
     "sleeps": "sleeps",
@@ -65,7 +66,7 @@
     "graphTitle": "Body-frame spin components ω vs. time",
     "spinAxis": "Spin it about",
     "axisMax": "Largest-inertia axis — stable",
-    "axisIntermediate": "Intermediate axis — flips",
+    "axisIntermediate": "Intermediate axis — unstable",
     "axisMin": "Smallest-inertia axis — stable",
     "spinRate": "Launch spin (rad/s)",
     "nudge": "Add a small wobble at launch",
@@ -79,6 +80,7 @@
     "flipsLabel": "flips",
     "flipPeriodLabel": "per flip",
     "noFlipsYet": "none yet",
+    "oneFlipSoFar": "one flip so far",
     "inertiaHeading": "I₁ > I₂ > I₃  (kg·m²)",
     "inertiaI1": "I₁",
     "inertiaI2": "I₂",
@@ -95,17 +97,17 @@
     "steadyPrecession": {
       "screenSummary": {
         "playArea": "The play area shows a spinning gyroscope on a pivoted axle, a live vector diagram of weight, torque, angular momentum, and precession, and a graph of precession angle versus time.",
-        "controlArea": "The control area lets you change spin rate, arm mass, pivot distance, and whether the pivot is at the center of mass. Numeric readouts compare measured and predicted precession rates.",
-        "interactionHint": "Adjust the spin rate and arm mass, then watch how the precession rate responds. Toggle pivot at center of mass to see precession stop."
+        "controlArea": "The control area lets you change spin rate, added weight, pivot distance, and whether the pivot is at the center of mass. Numeric readouts compare measured and predicted precession rates.",
+        "interactionHint": "Adjust the spin rate and added weight, then watch how the precession rate responds. Toggle pivot at center of mass to see precession stop."
       },
       "currentDetailsPattern": "Predicted precession rate is {{predictedHz}} hertz. Measured slope is {{measuredHz}} hertz.",
       "controls": {
         "spinRate": "Spin rate",
         "spinRateHelpText": "Adjust how fast the gyroscope wheel spins; faster spin slows precession.",
-        "armMass": "Counterweight mass",
-        "armMassHelpText": "Change the counterweight mass to alter gravitational torque on the axle.",
-        "pivotDistance": "Pivot to counterweight distance",
-        "pivotDistanceHelpText": "Move the counterweight farther from the pivot to increase torque.",
+        "armMass": "Added weight",
+        "armMassHelpText": "Change the mass of the added weight to alter gravitational torque on the axle.",
+        "pivotDistance": "Pivot to added weight distance",
+        "pivotDistanceHelpText": "Move the added weight farther from the pivot to increase torque.",
         "tiltAngle": "Axle tilt from vertical",
         "tiltAngleHelpText": "Tilt the axle from vertical to test whether tilt affects the precession rate.",
         "pivotAtCom": "Pivot at center of mass",
@@ -137,7 +139,8 @@
       },
       "responses": {
         "frictionEnabled": "Friction turned on. The top gradually spins down.",
-        "frictionDisabled": "Friction turned off. Energy and vertical angular momentum are conserved.",
+        "frictionDisabled": "Friction turned off. Vertical angular momentum is conserved, and so is energy until the axle hits its stop.",
+        "stopContact": "Axle hit its stop and lost energy.",
         "released": "Top released with current initial conditions.",
         "releaseModeChangedPattern": "Release mode changed to {{mode}}. Top re-released."
       }
@@ -162,6 +165,7 @@
         "nudgeDisabled": "Launch wobble disabled.",
         "axisStable": "Block launched about a stable principal axis.",
         "axisUnstable": "Block launched about the unstable intermediate axis; expect periodic flips.",
+        "axisUnstableNoWobble": "Block launched exactly about the unstable intermediate axis; with no launch wobble it does not flip.",
         "flipDetectedPattern": "Block flipped; total flips: {{flips}}."
       }
     }

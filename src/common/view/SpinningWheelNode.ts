@@ -64,6 +64,11 @@ export type WheelState = {
    * markings wash out, which is the honest reading of "too fast to resolve".
    */
   readonly spinBlur: number;
+  /**
+   * How far the rod has been slid down through the pivot (m). The wheel and both rod
+   * ends move by this much along the axis; 0, the default, puts the rod's end on the pivot.
+   */
+  readonly rodOffset?: number;
 };
 
 export type WheelPalette = {
@@ -130,13 +135,14 @@ export class SpinningWheelNode extends Node {
     const camera = this.camera;
     const geometry = this.geometry;
     const palette = this.palette;
-    const { theta, phi, psiDisplay, spinBlur } = state;
+    const { theta, phi, psiDisplay, spinBlur, rodOffset = 0 } = state;
+    const wheelDistance = geometry.comDistance - rodOffset;
 
     const axis = symmetryAxis(theta, phi);
     const { e1, e2 } = axisFrame(theta, phi);
     const axisDepth = depth(camera, axis);
 
-    const midCenter = axis.timesScalar(geometry.comDistance);
+    const midCenter = axis.timesScalar(wheelDistance);
     const wheel = cylinderShapes(camera, axis, e1, e2, midCenter, geometry.radius, geometry.halfThickness, RIM_SAMPLES);
     const nearCircle = wheel.nearCap;
     const faceNormal = wheel.capNormal;
@@ -227,17 +233,17 @@ export class SpinningWheelNode extends Node {
     this.hubPath.lineWidth = 1;
 
     // ── Axle, split at the wheel so one half is occluded ───────────────────────
-    const pivotPoint = project(camera, Vector3.ZERO);
-    const innerEnd = project(camera, axis.timesScalar(geometry.comDistance - geometry.halfThickness));
-    const outerStart = project(camera, axis.timesScalar(geometry.comDistance + geometry.halfThickness));
-    const outerEnd = project(camera, axis.timesScalar(geometry.axleLength));
+    const innerStart = project(camera, axis.timesScalar(-rodOffset));
+    const innerEnd = project(camera, axis.timesScalar(wheelDistance - geometry.halfThickness));
+    const outerStart = project(camera, axis.timesScalar(wheelDistance + geometry.halfThickness));
+    const outerEnd = project(camera, axis.timesScalar(geometry.axleLength - rodOffset));
 
     // Depth grows along +n̂ when axisDepth > 0, so the far side of the wheel is the
-    // outer stub then, and the pivot stub otherwise.
+    // outer stub then, and the inner stub otherwise.
     const outerIsBehind = axisDepth > 0;
     const axleWidth = Math.max(2, 2 * geometry.axleRadius * camera.pxPerM);
 
-    const inner = new Shape().moveToPoint(pivotPoint).lineToPoint(innerEnd);
+    const inner = new Shape().moveToPoint(innerStart).lineToPoint(innerEnd);
     const outer = new Shape().moveToPoint(outerStart).lineToPoint(outerEnd);
 
     this.axleBehind.shape = outerIsBehind ? outer : inner;

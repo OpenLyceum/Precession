@@ -7,7 +7,7 @@
   },
   "steadyPrecession": {
     "spinRate": "Vitesse de rotation (Hz)",
-    "armMass": "Contrepoids (kg)",
+    "armMass": "Poids ajouté (kg)",
     "pivotDistance": "Pivot au poids (m)",
     "tiltAngle": "Inclinaison de l'axe θ (°)",
     "pivotAtCom": "Pivot au centre de masse",
@@ -48,8 +48,9 @@
     "friction": "Frottement (la toupie ralentit)",
     "releaseAgain": "Relâcher",
     "readoutsTitle": "Mesures",
-    "conservedNote": "E et p_φ restent constants tant que le frottement est désactivé.",
-    "belowCritical": "Rotation propre sous la valeur critique — aucune précession régulière n'existe à cette inclinaison, la toupie doit donc nuter.",
+    "conservedNote": "Sans frottement, p_φ reste constant, et E aussi jusqu'à ce que l'axe touche sa butée.",
+    "stopContactNote": "L'axe a touché sa butée. Ce contact est inélastique : il a retiré une partie de E.",
+    "belowCritical": "Rotation propre sous la valeur critique — aucune précession régulière n'existe à l'inclinaison au lâcher θ₀, la toupie doit donc nuter.",
     "insight": "Une vraie toupie est lâchée, pas lancée à la bonne vitesse : l'axe descend, gagne de la précession, puis remonte.",
     "sleepLabel": "Dressée à la verticale",
     "sleeps": "dort",
@@ -65,7 +66,7 @@
     "graphTitle": "Composantes de ω dans le repère du corps",
     "spinAxis": "Faire tourner autour de",
     "axisMax": "Axe d'inertie maximale — stable",
-    "axisIntermediate": "Axe intermédiaire — bascule",
+    "axisIntermediate": "Axe intermédiaire — instable",
     "axisMin": "Axe d'inertie minimale — stable",
     "spinRate": "Rotation initiale (rad/s)",
     "nudge": "Ajouter une petite oscillation au lancer",
@@ -79,6 +80,7 @@
     "flipsLabel": "basculements",
     "flipPeriodLabel": "par basculement",
     "noFlipsYet": "aucun pour l'instant",
+    "oneFlipSoFar": "un seul pour l'instant",
     "inertiaHeading": "I₁ > I₂ > I₃  (kg·m²)",
     "inertiaI1": "I₁",
     "inertiaI2": "I₂",
@@ -95,17 +97,17 @@
     "steadyPrecession": {
       "screenSummary": {
         "playArea": "La zone de jeu montre un gyroscope, un diagramme vectoriel et un graphique de l'angle de précession.",
-        "controlArea": "La zone de contrôle permet de modifier la vitesse de rotation, la masse du bras et la distance au pivot.",
+        "controlArea": "La zone de contrôle permet de modifier la vitesse de rotation, le poids ajouté et la distance au pivot.",
         "interactionHint": "Réglez la vitesse de rotation et observez la vitesse de précession."
       },
       "currentDetailsPattern": "Précession prédite {{predictedHz}} hertz. Mesurée {{measuredHz}} hertz.",
       "controls": {
         "spinRate": "Vitesse de rotation",
         "spinRateHelpText": "Réglez la vitesse de rotation de la roue du gyroscope ; une rotation plus rapide ralentit la précession.",
-        "armMass": "Masse du contrepoids",
-        "armMassHelpText": "Modifiez la masse du contrepoids pour changer le couple gravitationnel sur l'axe.",
-        "pivotDistance": "Distance du pivot au contrepoids",
-        "pivotDistanceHelpText": "Éloignez le contrepoids du pivot pour augmenter le couple.",
+        "armMass": "Poids ajouté",
+        "armMassHelpText": "Modifiez la masse du poids ajouté pour changer le couple gravitationnel sur l'axe.",
+        "pivotDistance": "Distance du pivot au poids ajouté",
+        "pivotDistanceHelpText": "Éloignez le poids ajouté du pivot pour augmenter le couple.",
         "tiltAngle": "Inclinaison de l'axe par rapport à la verticale",
         "tiltAngleHelpText": "Inclinez l'axe par rapport à la verticale pour vérifier si l'inclinaison modifie la vitesse de précession.",
         "pivotAtCom": "Pivot au centre de masse",
@@ -137,7 +139,8 @@
       },
       "responses": {
         "frictionEnabled": "Frottement activé. La toupie ralentit progressivement.",
-        "frictionDisabled": "Frottement désactivé. L'énergie et le moment cinétique vertical sont conservés.",
+        "frictionDisabled": "Frottement désactivé. Le moment cinétique vertical est conservé, et l'énergie aussi jusqu'à ce que l'axe touche sa butée.",
+        "stopContact": "L'axe a touché sa butée et perdu de l'énergie.",
         "released": "Toupie relâchée avec les conditions initiales actuelles.",
         "releaseModeChangedPattern": "Mode de lâcher défini sur {{mode}}. Toupie relâchée."
       }
@@ -162,6 +165,7 @@
         "nudgeDisabled": "Oscillation de lancement désactivée.",
         "axisStable": "Bloc lancé autour d'un axe principal stable.",
         "axisUnstable": "Bloc lancé autour de l'axe intermédiaire instable ; des basculements périodiques sont attendus.",
+        "axisUnstableNoWobble": "Bloc lancé exactement autour de l'axe intermédiaire instable ; sans oscillation de lancement, il ne bascule pas.",
         "flipDetectedPattern": "Le bloc a basculé ; total des basculements : {{flips}}."
       }
     }

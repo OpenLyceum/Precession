@@ -2,7 +2,7 @@
  * GyroscopeSceneNode.ts
  *
  * The lecture-hall gyroscope in three dimensions: a heavy wheel on a rod resting in
- * a pivot, a sliding counterweight, and the four vectors that explain what it does.
+ * a pivot, a sliding added weight, and the four vectors that explain what it does.
  *
  * Everything here is drawn through the shared `Camera3D`, so the wheel, the floor
  * grid, the tip's orbit and the vectors all agree about where "away from you" is.
@@ -59,7 +59,7 @@ const STAND_HEIGHT_M = 0.38;
 const GROUND_RADIUS_M = 0.45;
 
 /**
- * The rod is a fixed length with the counterweight sliding on it, so the tip traces
+ * The rod is a fixed length with the added weight sliding on it, so the tip traces
  * one orbit of constant radius no matter where the weight sits.
  */
 const ROD_LENGTH_M = PIVOT_DISTANCE_RANGE.max + 0.05;
@@ -94,6 +94,15 @@ function horizontalArc(camera: Camera3D, z: number, radius: number, from: number
     shape.lineToPoint(points[i] as Vector2);
   }
   return shape;
+}
+
+/**
+ * Position on a circle seen from above at azimuth φ. Screen y runs down, so it is
+ * negated: φ increases counterclockwise, as it does in the 3-D scene.
+ * @internal Exported for unit tests; not part of the application API.
+ */
+export function fromAbovePoint(center: Vector2, radius: number, phi: number): Vector2 {
+  return center.plusXY(radius * Math.cos(phi), -radius * Math.sin(phi));
 }
 
 export class GyroscopeSceneNode extends Node {
@@ -264,7 +273,11 @@ export class GyroscopeSceneNode extends Node {
       const spinRate = model.actualSpinRateProperty.value;
       const precessionRate = model.predictedPrecessionRateProperty.value;
       const precessing = !atCom && precessionRate > 1e-6;
-      const massDistance = model.pivotToMassDistanceProperty.value;
+      // With the pivot at the center of mass the whole assembly slides along its axis,
+      // so the wheel and the added weight balance on either side of the pivot.
+      const rodOffset = model.getRodOffset();
+      const massDistance = model.pivotToMassDistanceProperty.value - rodOffset;
+      const tipDistance = ROD_LENGTH_M - rodOffset;
 
       const axis = symmetryAxis(tilt, phi);
       const { e1, e2 } = axisFrame(tilt, phi);
@@ -277,34 +290,30 @@ export class GyroscopeSceneNode extends Node {
         phi,
         psiDisplay: this.spinPhase.phaseAt(model.timer.timeProperty.value, spinRate),
         spinBlur,
+        rodOffset,
       });
       slowedNote.visible = spinBlur > 0.2;
 
-      // ── Counterweight collar ────────────────────────────────────────────────
-      // Hidden when the pivot is moved to the center of mass: there is no weight
-      // out on the rod in that configuration, which is why the torque vanishes.
-      collar.visible = !atCom;
-      if (!atCom) {
-        const collarShapes = cylinderShapes(
-          CAMERA,
-          axis,
-          e1,
-          e2,
-          axis.timesScalar(massDistance),
-          COLLAR_RADIUS_M,
-          COLLAR_HALF_LENGTH_M,
-          32,
-        );
-        const weightColor = PrecessionColors.weightColorProperty.value;
-        collarBand.shape = collarShapes.band;
-        collarBand.fill = shadeColor(weightColor, 0.8);
-        collarBand.stroke = shadeColor(weightColor, 0.5);
-        collarBand.lineWidth = 1;
-        collarCap.shape = collarShapes.cap;
-        collarCap.fill = shadeColor(weightColor, 1.1);
-        collarCap.stroke = shadeColor(weightColor, 0.6);
-        collarCap.lineWidth = 1;
-      }
+      // ── Added-weight collar ─────────────────────────────────────────────────
+      const collarShapes = cylinderShapes(
+        CAMERA,
+        axis,
+        e1,
+        e2,
+        axis.timesScalar(massDistance),
+        COLLAR_RADIUS_M,
+        COLLAR_HALF_LENGTH_M,
+        32,
+      );
+      const weightColor = PrecessionColors.weightColorProperty.value;
+      collarBand.shape = collarShapes.band;
+      collarBand.fill = shadeColor(weightColor, 0.8);
+      collarBand.stroke = shadeColor(weightColor, 0.5);
+      collarBand.lineWidth = 1;
+      collarCap.shape = collarShapes.cap;
+      collarCap.fill = shadeColor(weightColor, 1.1);
+      collarCap.stroke = shadeColor(weightColor, 0.6);
+      collarCap.lineWidth = 1;
       const collarSlot = outerIsBehind ? collarBehindSlot : collarFrontSlot;
       if (collar.parents[0] !== collarSlot) {
         collar.parents[0]?.removeChild(collar);
@@ -326,11 +335,11 @@ export class GyroscopeSceneNode extends Node {
         orbitTrail.shape = horizontalArc(CAMERA, orbitZ, orbitRadius, phi - 1.0, 1.0, 20);
       }
 
-      const tipPoint = project(CAMERA, axis.timesScalar(ROD_LENGTH_M));
+      const tipPoint = project(CAMERA, axis.timesScalar(tipDistance));
       tipDot.center = tipPoint;
 
       // ── Plumb line from the wheel center to the floor ───────────────────────
-      const wheelCenter = axis.timesScalar(DISK_POSITION_FROM_PIVOT_M);
+      const wheelCenter = axis.timesScalar(DISK_POSITION_FROM_PIVOT_M - rodOffset);
       plumb.shape = new Shape()
         .moveToPoint(project(CAMERA, wheelCenter))
         .lineToPoint(project(CAMERA, new Vector3(wheelCenter.x, wheelCenter.y, -STAND_HEIGHT_M)));
@@ -366,16 +375,13 @@ export class GyroscopeSceneNode extends Node {
       momentumLabel.centerX = lTip.x - 12 * Math.sign(axisScreen.x || 1);
       momentumLabel.centerY = lTip.y - 11;
 
-      // mg at the counterweight, straight down.
-      weightArrow.visible = !atCom;
-      weightLabel.visible = !atCom;
-      if (!atCom) {
-        const collarPoint = project(CAMERA, axis.timesScalar(massDistance));
-        const mgPixels = arrowLength(model.armMassProperty.value, ARM_MASS_RANGE.max, 26, 52);
-        weightArrow.setTailAndTip(collarPoint.x, collarPoint.y, collarPoint.x, collarPoint.y + mgPixels);
-        weightLabel.left = collarPoint.x + 7;
-        weightLabel.centerY = collarPoint.y + mgPixels * 0.6;
-      }
+      // mg at the added weight, straight down. Balanced at the center of mass, the whole
+      // assembly's weight acts through the pivot instead, with no lever arm and no torque.
+      const weightPoint = atCom ? pivotPoint : project(CAMERA, axis.timesScalar(massDistance));
+      const mgPixels = arrowLength(model.armMassProperty.value, ARM_MASS_RANGE.max, 26, 52);
+      weightArrow.setTailAndTip(weightPoint.x, weightPoint.y, weightPoint.x, weightPoint.y + mgPixels);
+      weightLabel.left = weightPoint.x + 7;
+      weightLabel.centerY = weightPoint.y + mgPixels * 0.6;
 
       // τ at the rod tip, horizontal and tangent to the orbit — the direction the
       // tip is pushed, and the whole answer to "why sideways".
@@ -497,14 +503,14 @@ export class GyroscopeSceneNode extends Node {
       if (!visible) {
         return;
       }
-      const p = center.plusXY(radius * Math.cos(phi), radius * Math.sin(phi));
+      const p = fromAbovePoint(center, radius, phi);
       dot.center = p;
       radial.shape = new Shape().moveToPoint(center).lineToPoint(p);
       // The wedge fills up over each turn and resets, so it reads as a repeating
       // sweep rather than saturating into a solid disc after the first revolution.
       const swept = phi % (2 * Math.PI);
       sweep.shape =
-        swept > 1e-3 ? new Shape().moveToPoint(center).arc(center.x, center.y, radius, 0, swept, false).close() : null;
+        swept > 1e-3 ? new Shape().moveToPoint(center).arc(center.x, center.y, radius, 0, -swept, true).close() : null;
     };
 
     return { node, update };

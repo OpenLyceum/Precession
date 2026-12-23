@@ -40,6 +40,7 @@ export const VIEW_SPACING = {
   STEADY_CONTROL_PANEL_SPACING: 9,
   CONTROL_GROUP_SPACING: 4,
   READOUT_ROW_SPACING: 8,
+  READOUT_COLUMN_SPACING: 12,
   LEGEND_GROUP_SPACING: 12,
   PRECESSION_LEGEND_GROUP_SPACING: 10,
   LEGEND_ITEM_SPACING: 4,
@@ -79,7 +80,7 @@ export const NUTATION_GRAPH_HEIGHT = 100;
 export const GRAVITY_MPS2 = 9.81;
 
 // Screen 1's apparatus is the lecture-hall gyroscope: a heavy wheel on a horizontal
-// axle resting in a gimbal, with a sliding counterweight. Its size matters
+// axle resting in a gimbal, with a sliding added weight. Its size matters
 // pedagogically — a toy-sized disk spun at any believable rate has so little angular
 // momentum that Ω = Mgl/(I₃ω) comes out at several turns per second, which is both
 // unwatchable and outside the fast-top regime the formula assumes. This wheel
@@ -116,7 +117,7 @@ export const PRECESSION_GRAPH_CAPACITY = 600;
 /** Default target spin rate (rad/s) — 8 rev/s. */
 export const DEFAULT_SPIN_RATE_RAD_S = 8 * 2 * Math.PI;
 
-/** Default counterweight mass (kg). */
+/** Default mass of the added weight (kg). */
 export const DEFAULT_ARM_MASS_KG = 0.4;
 
 /** Default pivot-to-mass distance (m). */
@@ -128,7 +129,7 @@ export const DEFAULT_PIVOT_TO_MASS_DISTANCE_M = 0.58;
 // ω_nut · Ω_slow = M g l / I₁ is fixed by the apparatus alone, so a hand-sized top
 // (which nutates at several hertz) cannot show both motions at once; this wheel is
 // the classroom demonstration gyroscope, heavy and slow enough that nutation runs
-// near 1.6 Hz while one precession revolution takes about 3 s.
+// near 1.3 Hz while one precession revolution takes about 3 s.
 
 /** Mass of the gyroscope wheel (kg). */
 export const NUTATION_WHEEL_MASS_KG = 3.0;

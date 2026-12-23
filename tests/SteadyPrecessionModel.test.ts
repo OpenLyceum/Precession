@@ -5,6 +5,7 @@
 import { TimeSpeed } from "scenerystack/scenery-phet";
 import { describe, expect, it } from "vitest";
 import { predictedPrecessionRate } from "../src/common/rigid-body/SteadyPrecessionPhysics.js";
+import { DISK_MASS_KG, DISK_POSITION_FROM_PIVOT_M } from "../src/PrecessionConstants.js";
 import { SteadyPrecessionModel } from "../src/steady-precession-screen/model/SteadyPrecessionModel.js";
 
 describe("SteadyPrecessionModel", () => {
@@ -16,6 +17,17 @@ describe("SteadyPrecessionModel", () => {
     }
     expect(model.predictedPrecessionRateProperty.value).toBe(0);
     expect(model.precessionAngleProperty.value).toBeCloseTo(0, 3);
+    model.dispose();
+  });
+
+  it("slides the assembly onto its balance point when pivoted at the center of mass", () => {
+    const model = new SteadyPrecessionModel();
+    expect(model.getRodOffset()).toBe(0);
+    model.pivotAtCenterOfMassProperty.value = true;
+    const offset = model.getRodOffset();
+    const wheelMoment = DISK_MASS_KG * (DISK_POSITION_FROM_PIVOT_M - offset);
+    const weightMoment = model.armMassProperty.value * (model.pivotToMassDistanceProperty.value - offset);
+    expect(wheelMoment + weightMoment).toBeCloseTo(0, 12);
     model.dispose();
   });
 

@@ -7,7 +7,7 @@
   },
   "steadyPrecession": {
     "spinRate": "Velocidad de giro (Hz)",
-    "armMass": "Contrapeso (kg)",
+    "armMass": "Peso añadido (kg)",
     "pivotDistance": "Pivote a la masa (m)",
     "tiltAngle": "Inclinación del eje θ (°)",
     "pivotAtCom": "Pivote en el centro de masa",
@@ -48,8 +48,9 @@
     "friction": "Fricción (el trompo se frena)",
     "releaseAgain": "Soltar de nuevo",
     "readoutsTitle": "Mediciones",
-    "conservedNote": "E y p_φ se mantienen constantes mientras la fricción está apagada.",
-    "belowCritical": "El giro está por debajo del valor crítico — no existe precesión estable en esta inclinación, así que el trompo debe nutar.",
+    "conservedNote": "Sin fricción, p_φ se mantiene constante, y E también hasta que el eje golpea su tope.",
+    "stopContactNote": "El eje golpeó su tope. Ese contacto es inelástico, así que restó parte de E.",
+    "belowCritical": "El giro está por debajo del valor crítico — no existe precesión estable en la inclinación de suelta θ₀, así que el trompo debe nutar.",
     "insight": "Un trompo real se suelta, no se lanza con la tasa exacta: el eje cae, gana precesión y vuelve a subir.",
     "sleepLabel": "Si se pone vertical",
     "sleeps": "duerme",
@@ -65,7 +66,7 @@
     "graphTitle": "Componentes de ω en el marco del cuerpo",
     "spinAxis": "Girar en torno a",
     "axisMax": "Eje de inercia máxima — estable",
-    "axisIntermediate": "Eje intermedio — voltea",
+    "axisIntermediate": "Eje intermedio — inestable",
     "axisMin": "Eje de inercia mínima — estable",
     "spinRate": "Giro inicial (rad/s)",
     "nudge": "Añadir una pequeña oscilación al lanzar",
@@ -79,6 +80,7 @@
     "flipsLabel": "volteos",
     "flipPeriodLabel": "por volteo",
     "noFlipsYet": "ninguno aún",
+    "oneFlipSoFar": "un volteo hasta ahora",
     "inertiaHeading": "I₁ > I₂ > I₃  (kg·m²)",
     "inertiaI1": "I₁",
     "inertiaI2": "I₂",
@@ -95,17 +97,17 @@
     "steadyPrecession": {
       "screenSummary": {
         "playArea": "El área de juego muestra un giroscopio, un diagrama de vectores y una gráfica del ángulo de precesión.",
-        "controlArea": "El área de control permite cambiar la velocidad de giro, la masa del brazo y la distancia al pivote.",
+        "controlArea": "El área de control permite cambiar la velocidad de giro, el peso añadido y la distancia al pivote.",
         "interactionHint": "Ajuste la velocidad de giro y observe la tasa de precesión."
       },
       "currentDetailsPattern": "Precesión prevista {{predictedHz}} hertz. Medida {{measuredHz}} hertz.",
       "controls": {
         "spinRate": "Velocidad de giro",
         "spinRateHelpText": "Ajuste qué tan rápido gira la rueda del giroscopio; un giro más rápido hace más lenta la precesión.",
-        "armMass": "Masa del contrapeso",
-        "armMassHelpText": "Cambie la masa del contrapeso para modificar el par gravitacional sobre el eje.",
-        "pivotDistance": "Distancia del pivote al contrapeso",
-        "pivotDistanceHelpText": "Aleje el contrapeso del pivote para aumentar el par.",
+        "armMass": "Peso añadido",
+        "armMassHelpText": "Cambie la masa del peso añadido para modificar el par gravitacional sobre el eje.",
+        "pivotDistance": "Distancia del pivote al peso añadido",
+        "pivotDistanceHelpText": "Aleje el peso añadido del pivote para aumentar el par.",
         "tiltAngle": "Inclinación del eje respecto a la vertical",
         "tiltAngleHelpText": "Incline el eje respecto a la vertical para comprobar si la inclinación afecta la tasa de precesión.",
         "pivotAtCom": "Pivote en el centro de masa",
@@ -137,7 +139,8 @@
       },
       "responses": {
         "frictionEnabled": "Fricción activada. El trompo pierde velocidad gradualmente.",
-        "frictionDisabled": "Fricción desactivada. Se conservan la energía y el momento angular vertical.",
+        "frictionDisabled": "Fricción desactivada. Se conserva el momento angular vertical, y también la energía hasta que el eje golpea su tope.",
+        "stopContact": "El eje golpeó su tope y perdió energía.",
         "released": "Trompo soltado con las condiciones iniciales actuales.",
         "releaseModeChangedPattern": "Modo de suelta cambiado a {{mode}}. Trompo soltado de nuevo."
       }
@@ -162,6 +165,7 @@
         "nudgeDisabled": "Oscilación de lanzamiento desactivada.",
         "axisStable": "Bloque lanzado en torno a un eje principal estable.",
         "axisUnstable": "Bloque lanzado en torno al eje intermedio inestable; se esperan volteos periódicos.",
+        "axisUnstableNoWobble": "Bloque lanzado exactamente en torno al eje intermedio inestable; sin oscilación de lanzamiento no voltea.",
         "flipDetectedPattern": "El bloque volteó; volteos totales: {{flips}}."
       }
     }

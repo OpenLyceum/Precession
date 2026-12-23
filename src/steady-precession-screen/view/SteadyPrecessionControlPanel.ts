@@ -126,6 +126,8 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
     );
 
     model.pivotAtCenterOfMassProperty.link((atCom) => {
+      // Balanced on its center of mass, the assembly feels no torque whatever the weight.
+      armMassControl.enabledProperty.value = !atCom;
       pivotDistanceControl.enabledProperty.value = !atCom;
     });
 
@@ -187,7 +189,7 @@ export class SteadyPrecessionControlPanel extends PrecessionPanel {
     // ratio Ω/ω says how big that omission is, and the warning fires when the answer
     // stops being trustworthy — which is precisely the regime Screen 2 integrates.
     const ratioValueProperty = new DerivedProperty([model.gyroscopicRatioProperty], (ratio) =>
-      Number.isFinite(ratio) ? `1 : ${toFixed(1 / Math.max(ratio, 1e-9), 0)}` : "—",
+      Number.isFinite(ratio) && ratio > 0 ? `1 : ${toFixed(1 / ratio, 0)}` : "—",
     );
 
     const validityWarning = new RichText(strings.validityWarningStringProperty, {

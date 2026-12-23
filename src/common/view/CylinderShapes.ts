@@ -1,7 +1,7 @@
 /**
  * CylinderShapes.ts
  *
- * A short cylinder — the wheel, the counterweight collar, the stand post — is the
+ * A short cylinder — the wheel, the added-weight collar, the stand post — is the
  * only solid this sim needs to draw, so its silhouette is worked out once here.
  *
  * The outline is the convex hull of the two projected cap circles. For a projected
